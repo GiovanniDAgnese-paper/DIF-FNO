@@ -27,7 +27,7 @@ def results() -> None:
     """Every seed of every arm; a line joins the arms of one seed."""
     blocks = json.loads((ROOT / "results" / "adaptivity" / "summary.json").read_text())
     blocks = {(b["problem"], b["param"]): b["arms"] for b in blocks}
-    fig, ax = plt.subplots(1, 3, figsize=(10.2, 3.2), width_ratios=[7, 2.4, 5])
+    fig, ax = plt.subplots(1, 3, figsize=(10.2, 3.2), gridspec_kw={"width_ratios": [7, 2.4, 5]})
     for a, (key, title) in zip(ax, PANELS.items()):
         # the Geo-FNO rows on random domains are not a fair test, see the paper
         arms = [k for k in ARMS if k in blocks[key] and (key[0], k) != ("geometry", "geofno")]
