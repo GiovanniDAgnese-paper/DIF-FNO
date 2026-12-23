@@ -192,6 +192,28 @@ def certificates(strengths=(0.0, 0.3, 1.0, 3.0), seeds=(0, 1, 2), n_cells: int =
     return rows
 
 
+def trained_certificates(n: int = 64, steps: int = 600, cells=(128, 256, 512)) -> list[dict]:
+    """T6 at trained parameters: charts fitted by gradient descent, not randomised ones."""
+    rows = []
+    for kind in ("boundary_layer", "ridge", "smooth"):
+        chart = v12.fits_equidistributed_chart(kind, n=n, steps=steps)["chart"].double()
+        d = torch.float64
+        exact = {m: float(grid_certificate(chart, v12.grid(m, dtype=d)))
+                 for m in (n, n + 1, 97, 2 * n, 4 * n)}
+        row = {"field": kind, "n_min": n, "steps": steps, "exact_inf": exact,
+               "parameter_free": chart.min_increment**2,
+               "v12_bound": float(chart.certified_det_lower_bound(v12.grid(n, dtype=d)))}
+        for c in cells:
+            t0 = time.time()
+            row[f"all_resolutions_{c}"] = resolution_certificate(chart, n, c).det_lower_bound
+            row[f"seconds_{c}"] = time.time() - t0
+        row["sound"] = all(row[f"all_resolutions_{c}"] <= min(exact.values()) + 1e-12
+                           for c in cells)
+        rows.append(row)
+        print(row, flush=True)
+    return rows
+
+
 def closed_form(n: int = 64, fine: int = 192, steps: int = 600) -> list[dict]:
     """T3 against the trained chart: same monitor, same class, same resolution.
 
@@ -243,7 +265,8 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=ROOT / "results" / "adaptivity" / "theory.json")
     args = ap.parse_args()
     parts = {"predictions": predictions, "shared": shared_overfit, "refinement": refinement,
-             "separation": separation, "certificates": certificates, "closed_form": closed_form}
+             "separation": separation, "certificates": certificates,
+             "trained_certificates": trained_certificates, "closed_form": closed_form}
     out = json.loads(args.out.read_text()) if args.out.exists() else {}
     for name, fn in parts.items():
         if args.only is None or name in args.only:

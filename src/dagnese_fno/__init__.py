@@ -66,7 +66,7 @@ from .models import (
 from .training import TrainConfig, train_one
 from .utils import describe_environment, provenance_block, set_seed
 
-__version__ = "2.0.0"
+__version__ = "2.0.0.dev0"
 __author__ = "Giovanni D'Agnese"
 __email__ = "jovannidagnese2@gmail.com"
 

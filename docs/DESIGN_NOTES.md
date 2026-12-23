@@ -137,8 +137,10 @@ The first version of this list had five items. Status now:
    `results/adaptivity/`.
 3. **A certificate at the trained parameters.** *Implemented* (`geometry/certify.py`): the
    exact infimum on one grid, and one lower bound for all grids `N >= n_min`. The second is
-   looser than the exact value and applies to `tanh` charts only. It has been evaluated on
-   randomised charts, not yet on the charts of the trained benchmark models.
+   looser than the exact value and applies to `tanh` charts only. On three charts trained by
+   the equidistribution loss it certifies 86-96 % of the exact value for every `N >= 64`
+   (`theory.json`, `trained_certificates`), against `1e-6` for the parameter-free floor. The
+   weights of the v2 benchmark models are not stored, so those charts are not certified.
 4. **Composition.** *Open.* Composed charts are certified, but we still have no case where
    several learned layers are better than one.
 5. **Non-triangular coupling.** *Implemented* as the symmetric chart, a row-first map

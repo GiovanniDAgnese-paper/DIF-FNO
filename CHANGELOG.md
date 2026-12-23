@@ -4,6 +4,33 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.org/en/1.1.0/) and the project uses
 semantic versioning.
 
+## [Unreleased] -- 2.0.0.dev0
+
+`CITATION.cff` and `.zenodo.json` still describe 1.2.0 on purpose: their DOI is the archive
+of that version. They change when 2.0.0 is released with a DOI of its own.
+
+### Added
+
+- `geometry/closed_form.py`: equidistributing charts without optimisation, and a symmetric
+  (non-triangular) composition, both exactly invertible.
+- `geometry/certify.py`: exact `inf det J` on a grid, and one certificate for all grids.
+- `analysis/adaptivity.py`: adaptivity indices, representation floors, mesh comparison.
+- `models/adaptive.py`, `models/geofno.py`: Adaptive Chart Operator and a compact Geo-FNO
+  re-implementation. They are not in `MODEL_REGISTRY`: their inputs differ from the Darcy
+  models that `scripts/train.py` builds.
+- `data/burgers.py`, `data/screened.py`: per-sample layers, and a random domain per sample.
+- `scripts/run_adaptivity.py`, `run_adaptivity_theory.py`, `analyse_adaptivity.py`,
+  `make_adaptivity_figures.py`, `bench_adaptivity.py`; results in `results/adaptivity/`.
+- `docs/THEORY.md` Part III and the manuscript `paper/adaptive-chart-operator.tex`.
+
+### Corrected statements
+
+- P7(iv): the bound used in two dimensions was the one-dimensional one and is false there.
+- P5.ii: `det J` is affine in the first variable on a cell, not constant.
+- The paper said that Geo-FNO trains its deformation unsupervised; it is end to end.
+- `docs/REVIEW.md` still quoted an accuracy gain that had been retracted.
+- The chart is a piecewise-smooth homeomorphism, not a global C1 diffeomorphism.
+
 ## [1.2.0] -- 2026-10-31
 
 The **D'Agnese Chart Operator**: the chart stops being something to penalise and
