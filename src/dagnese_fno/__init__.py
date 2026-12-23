@@ -26,19 +26,23 @@ Quick start
 
 from __future__ import annotations
 
-from . import data, evaluation, geometry, losses, metrics, models, training, utils
+from . import analysis, data, evaluation, geometry, losses, metrics, models, training, utils
 from .geometry import (
     DagneseTriangularChart,
     certified_det_lower_bound,
     det_jacobian_stats,
     displacement_stats,
+    equidistributing_chart,
     folding_percentage,
+    grid_certificate,
     jacobian_components,
     jacobian_det,
     jacobian_det_autograd,
     pullback,
     pushforward,
+    resolution_certificate,
     sample_field,
+    symmetric_chart,
 )
 from .losses import (
     DAgneseBarrierLoss,
@@ -50,19 +54,28 @@ from .losses import (
     get_folding_penalty,
 )
 from .metrics import relative_H1, relative_h1, relative_l2
-from .models import DagneseChartOperator, DiffeomorphicMap, DIFFNO2d, FNO2d, build_model
+from .models import (
+    AdaptiveChartOperator,
+    DagneseChartOperator,
+    DiffeomorphicMap,
+    DIFFNO2d,
+    FNO2d,
+    GeoFNO2d,
+    build_model,
+)
 from .training import TrainConfig, train_one
 from .utils import describe_environment, provenance_block, set_seed
 
-__version__ = "1.1.0"
+__version__ = "2.0.0"
 __author__ = "Giovanni D'Agnese"
 __email__ = "jovannidagnese2@gmail.com"
 
 __all__ = [
     # sub-packages
-    "data", "evaluation", "geometry", "losses", "metrics", "models",
+    "analysis", "data", "evaluation", "geometry", "losses", "metrics", "models",
     "training", "utils",
     # models
+    "AdaptiveChartOperator", "GeoFNO2d",
     "FNO2d", "DIFFNO2d", "DagneseChartOperator", "DiffeomorphicMap", "build_model",
     # losses
     "DAgneseBarrierLoss", "DagneseEquidistributionLoss",
@@ -72,6 +85,7 @@ __all__ = [
     "jacobian_det", "jacobian_components", "jacobian_det_autograd",
     "folding_percentage", "det_jacobian_stats", "displacement_stats",
     "certified_det_lower_bound",
+    "equidistributing_chart", "symmetric_chart", "grid_certificate", "resolution_certificate",
     "DagneseTriangularChart", "sample_field", "pullback", "pushforward",
     # metrics
     "relative_l2", "relative_h1", "relative_H1",

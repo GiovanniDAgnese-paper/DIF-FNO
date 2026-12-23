@@ -1,0 +1,166 @@
+\section{Proofs}
+\label{app:proofs}
+
+\subsection{Theorem~\ref{thm:constants}}
+
+(i) Fix a realisation. On a cell $K$ of length $h$ with left end $a$,
+$u-I u=\tfrac12u''(\eta)(x-a)(x-a-h)$ for some $\eta=\eta(x)\in K$, and $u''$ is
+uniformly continuous, so
+\begin{equation*}
+  \int_K|u-Iu|^2=\Big(\tfrac14|u''(x_K)|^2+o(1)\Big)\int_0^h x^2(h-x)^2\,\mathrm dx
+  =\frac{h^5}{120}\big(|u''(x_K)|^2+o(1)\big)
+\end{equation*}
+uniformly in $K$, for any $x_K\in K$. Since $\int_K\rho=|\Omega|/N$ and $\rho$ is
+uniformly continuous and bounded below, $h_K=|\Omega|/(N\rho(x_K))\,(1+o(1))$
+uniformly. Therefore
+\begin{equation*}
+  N^4\sum_K\int_K|u-Iu|^2=\frac{|\Omega|^4}{120}\sum_Kh_K\frac{|u''(x_K)|^2}{\rho(x_K)^4}
+  +o(1)\;\longrightarrow\;\frac{|\Omega|^4}{120}\int_\Omega|u''|^2\rho^{-4}.
+\end{equation*}
+If $\rho\ge r$ with $r$ deterministic then $h_K\le|\Omega|/(Nr)$ and the left-hand
+side is at most $|\Omega|^5B^2r^{-4}/120$, so expectations converge by dominated
+convergence.
+
+(ii) For $W\ge0$ and $\int_\Omega\rho=|\Omega|$, H\"older's inequality with
+exponents $5$ and $5/4$ gives
+\begin{equation*}
+  \int W^{1/5}=\int(W\rho^{-4})^{1/5}\rho^{4/5}
+  \le\Big(\int W\rho^{-4}\Big)^{1/5}|\Omega|^{4/5},
+  \quad\text{i.e.}\quad
+  \int W\rho^{-4}\ge|\Omega|^{-4}\Big(\int W^{1/5}\Big)^5
+  =|\Omega|\,\langle W^{1/2}\rangle_{2/5}^2 .
+\end{equation*}
+For a shared density use $W=M^2$ after exchanging expectation and integral, for a
+per-sample one $W=|u''|^2$ and then take expectations. The densities
+$\rho_\epsilon\propto(W+\epsilon)^{1/5}$ are admissible, because
+$\rho_\epsilon\ge(\epsilon/(B^2+\epsilon))^{1/5}$, and
+$\int W\rho_\epsilon^{-4}\le|\Omega|^{-4}(\int(W+\epsilon)^{1/5})^5$ tends to the
+bound as $\epsilon\to0$. For $\rho=1$ the value is $\int M^2=|\Omega|\langle M\rangle_2^2$.
+
+(iii) Uniform meshes are shared meshes and shared meshes are per-sample meshes, which
+gives the order. $\langle M\rangle_2=\langle M\rangle_{2/5}$ iff $M$ is constant, by
+the equality case of Jensen's inequality. For the second inequality, apply (ii) per
+realisation at the shared optimiser: equality requires $|u''|^{2/5}\propto M^{2/5}$
+almost surely.
+
+(iv) By invariance $\mathbb E|u''(x)|^2$ does not depend on $x$. \hfill$\square$
+
+\subsection{Proposition~\ref{prop:floor}}
+
+The first inequality holds pointwise because $\mathcal G(a)\in V$. For the second, let
+$P$ be the orthogonal projection on $V$ and $C=\mathbb E[u\otimes u]$. Then
+$\mathbb E\,\mathrm{dist}(u,V)^2=\mathrm{tr}\,C-\mathrm{tr}(PC)$ and
+$\mathrm{tr}(PC)\le\sum_{k\le n}\lambda_k$ by Ky Fan's maximum principle.
+\hfill$\square$
+
+\subsection{Theorem~\ref{thm:separation}}
+
+(i) $U_\nu$ is odd and vanishes at $\pm1$, so $U_\nu=\sum_{k\ge1}b_k\sin(\pi kx)$ and,
+integrating by parts,
+\begin{equation*}
+  \pi k\,b_k=\int_{-1}^1U_\nu'\cos(\pi kx)\,\mathrm dx
+  =\int_{-1}^1\nu^{-1}\mathrm{sech}^2(x/\nu)\cos(\pi kx)\,\mathrm dx .
+\end{equation*}
+Over the whole line this integral equals $2y/\sinh y$ with $y=\pi^2k\nu/2$, and the
+part outside $[-1,1]$ is at most $2(1-\tanh(1/\nu))\le4e^{-2/\nu}$. For
+$k\le K_0:=\lfloor2/(\pi^2\nu)\rfloor$ we have $y\le1$ and $2y/\sinh y\ge1.70$, and
+$\nu\le1/(3\pi^2)$ makes the tail negligible, so $b_k\ge1.69/(\pi k)$. Averaging
+over $c$, $\mathbb E[u\otimes u]$ is diagonal in the orthonormal basis
+$\{\sin\pi kx,\cos\pi kx\}$, with the double eigenvalue
+$b_k^2/2\ge\ell_k:=0.144/k^2$ for $k\le K_0$. The sum of all but the $n$ largest entries of
+a sequence is monotone in its entries, and $n$ removals cannot take more than the
+first $m=\lceil n/2\rceil$ pairs from the decreasing sequence
+$(\ell_k,\ell_k)_{k\le K_0}$. As
+$\nu\le1/(\pi^2n)$ gives $K_0\ge2n$, \Cref{prop:floor} yields
+\begin{equation*}
+  \mathbb E\|u-\mathcal G(a)\|^2\ge2\sum_{k=m+1}^{K_0}\ell_k
+  \ge0.288\Big(\frac1{m+1}-\frac1{K_0+1}\Big)
+  \ge\frac{0.288}{n}\Big(\frac{2n}{n+3}-\frac n{2n+1}\Big).
+\end{equation*}
+The bracket increases with $n$ and equals $4/7$ at $n=3$, so the right-hand side is at least
+$0.16/n\ge1/(8n)$.
+
+(ii) We first show: \emph{if $|u''|\le F$ on a cell $K=[a,b]$ and $F$ is monotone
+there, then $|u-Iu|\le\frac12(\int_KF^{1/2})^2$ on $K$.} By symmetry let $F$ be
+nonincreasing. The Green's function of $-\mathrm d^2/\mathrm dx^2$ on $K$ satisfies
+$0\le G(x,s)\le s-a$, and
+$(s-a)F(s)^{1/2}\le\int_a^sF^{1/2}=:\Psi(s)$, hence
+\begin{equation*}
+  |u-Iu|(x)\le\int_a^b(s-a)F(s)\,\mathrm ds
+  \le\int_a^b\Psi(s)\Psi'(s)\,\mathrm ds=\tfrac12\Psi(b)^2 .
+\end{equation*}
+For $c=0$, $|U_\nu''(x)|=2\nu^{-2}|\tanh(x/\nu)|\,\mathrm{sech}^2(x/\nu)\le
+F(x):=8\nu^{-2}e^{-2|x|/\nu}$, which is monotone on each side of the layer, and
+$\int_0^1F^{1/2}\le2\sqrt2$. Place a node at the layer and split each side into $n/2$
+cells of equal $\int F^{1/2}$, at most $4\sqrt2/n$ each. The lemma gives
+$|u-Iu|\le\frac12\cdot32/n^2$. The mesh for general $c$ is the translate.
+\hfill$\square$
+
+\subsection{Proposition~\ref{prop:kr}}
+
+Let $\Phi=(g,h)$ satisfy \eqref{eq:equi}, i.e.
+$\rho(g(\xi_1),h(\xi))\,g'(\xi_1)\,\partial_2h(\xi)=1$. Integrating over
+$\xi_2\in[-1,1]$ and substituting $y_2=h(\xi_1,\xi_2)$ gives
+$g'(\xi_1)\,\rho_1(g(\xi_1))=1$ with the marginal $\rho_1=\frac12\int\rho\,\mathrm dy_2$, so
+the distribution function of $\rho_1$ composed with $g$ is that of the uniform law and
+$g$ is the quantile function. Dividing, $\partial_2h\,\rho(g,h)/\rho_1(g)=1$
+determines $h(\xi_1,\cdot)$ in the same way. Conversely these formulas define a chart with the
+stated properties. The bounds follow from $\det J_\Phi=1/\rho(\Phi)$. For the
+symmetric chart, $\rho(\Phi_1\circ\Phi_2)\det J_{\Phi_1\circ\Phi_2}
+=\big[\rho(\Phi_1)\det J_{\Phi_1}\big](\Phi_2)\det J_{\Phi_2}=1$. \hfill$\square$
+
+\subsection{Proposition~\ref{prop:safety}}
+
+(i) The clipped blend lies in $[1-\beta,R_0]$ and its mean $c$ in $[1-\beta,1]$, so
+$\rho\in[r,R]$ with $r=1-\beta$ and $R=R_0/(1-\beta)$; apply \Cref{prop:kr}.
+In the discrete one-dimensional chart the distribution function is piecewise linear with
+slopes in $[r,R]$, so its inverse maps equal increments to increments whose
+ratio to the uniform one lies in $[1/R,1/r]$. In two dimensions the row increments
+satisfy the same bounds because the marginal lies in $[r,R]$. The normalised conditional
+densities lie in $[r/R,R/r]$, and hence so do the ratios of the column increments. On a cell $\det J$ is
+a row ratio times a convex combination of column ratios, which gives
+$[r/R^2,R/r^2]$; insert $r$ and $R$.
+
+(ii), (iii) $\rho\ge\kappa\rho'$ implies
+$\int|u''|^2\rho^{-4}\le\kappa^{-4}\int|u''|^2\rho'^{-4}$; take square roots. Use $\rho'=1$ and
+$\kappa=1-\beta$ for (ii). For (iii) with no active cap $c=1$ and
+$\rho\ge\beta m/\langle m\rangle_1=\beta\rho^\ast$. \hfill$\square$
+
+\subsection{Proposition~\ref{prop:certificate}}
+
+(i) $g$ is linear and $h$ bilinear on a cell, so
+$\det J=k\Delta g_i\cdot k[(1-\tau)\Delta h_{i,j}+\tau\Delta h_{i+1,j}]$ with
+$\tau\in[0,1]$, minimal at $\tau\in\{0,1\}$. Floating-point numbers are dyadic
+rationals.
+
+(ii) With $K=N-1$ the scaled increment is
+\begin{equation}
+\label{eq:ratio}
+  Kw_i=(1-\varepsilon)\,\frac{e^{z(s_i)}}{K^{-1}\sum_{k<K}e^{z(s_k)}}+\varepsilon,
+  \qquad s_k=k/K .
+\end{equation}
+
+\begin{lemma}
+\label{lem:nodes}
+For $f$ absolutely continuous on $[0,1]$ and every $K\ge K_{\min}$,
+\begin{equation*}
+  \frac1K\sum_{k<K}f(k/K)\le\int_0^1f+\frac1{K_{\min}}\int_0^1(f')^- .
+\end{equation*}
+\end{lemma}
+\begin{proof}
+On $[k/K,(k+1)/K)$, integration by parts gives
+$\frac1Kf(k/K)-\int f=-\int\big(\tfrac{k+1}K-s\big)f'(s)\,\mathrm ds$. The weight lies in
+$[0,1/K]$. Sum over $k$.
+\end{proof}
+
+Interval evaluation of the network, with the mean-value form for the centre of each
+partition cell and outward rounding, encloses $z$, $\partial_1z$ and $\partial_2z$ on
+every partition cell. For the column increments apply \Cref{lem:nodes} to $f=e^{z(u,\cdot)}$,
+with $(f')^-\le e^z(\partial_2z)^-$. For the row increments the logit is itself an average
+over the $N$ closed nodes $j/(N-1)$, which is $\frac{N-1}N$ times an average as in the
+lemma plus $f(1)/N$. This gives two-sided bounds on it, and $-\partial_1$ of the average is at
+most $\max_v(-\partial_1z)$. Bounding the numerator of \eqref{eq:ratio} from below on
+each partition cell gives lower bounds for both factors of $\det J$. A physical cell
+$[u_i,u_{i+1}]$ has length at most $1/(N_{\min}-1)$, so the column bound is
+minimised over the partition cells within that distance before multiplying. For
+composed charts multiply the bounds of the layers. \hfill$\square$

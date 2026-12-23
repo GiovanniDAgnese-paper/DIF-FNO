@@ -1,0 +1,223 @@
+% ---------------------------------------------------------------------------
+\section{When adaptivity can pay}
+\label{sec:theory}
+
+Let $\Omega$ be an interval of length $|\Omega|$ and let $u$ be a random function
+on it: the output of the operator to be learned, evaluated at a random input. We
+write $\langle f\rangle_q=\big(|\Omega|^{-1}\int_\Omega|f|^q\big)^{1/q}$ for the
+normalised (quasi-)norm. A \emph{mesh density} is a continuous $\rho>0$ with mean
+one; its $N$-cell mesh has $\int_K\rho=|\Omega|/N$ on every cell $K$, and
+$I^N_\rho u$ is the continuous piecewise-linear interpolant of $u$ on that mesh.
+A mesh may be \emph{uniform} ($\rho=1$), \emph{shared} (one $\rho$ for the whole
+distribution) or \emph{per-sample} ($\rho$ depends on the realisation).
+
+\subsection{Three constants}
+
+\begin{theorem}[Exact leading constants]
+\label{thm:constants}
+Let $u\in C^2(\Omega)$ almost surely with $\|u''\|_\infty\le B$ for a
+deterministic $B$, and let $M(x)=(\mathbb E|u''(x)|^2)^{1/2}$.
+\begin{enumerate}
+\item[(i)] For every, possibly random, mesh density $\rho$ bounded below by a
+deterministic positive constant,
+\begin{equation}
+\label{eq:constants}
+  \lim_{N\to\infty}N^4\,\mathbb E\|u-I^N_\rho u\|_{L^2}^2
+  =\frac{|\Omega|^4}{120}\;\mathbb E\int_\Omega|u''|^2\rho^{-4}\,\mathrm dx .
+\end{equation}
+\item[(ii)] The infima of \eqref{eq:constants} over uniform, shared and per-sample
+densities are $|\Omega|^5/120$ times
+\begin{equation}
+  \langle M\rangle_2^2,\qquad \langle M\rangle_{2/5}^2,\qquad
+  \mathbb E\,\langle u''\rangle_{2/5}^2 ,
+\end{equation}
+the last two being approached by $\rho\propto M^{2/5}$ and $\rho\propto|u''|^{2/5}$.
+\item[(iii)] They are ordered,
+$\langle M\rangle_2^2\ge\langle M\rangle_{2/5}^2\ge\mathbb E\langle u''\rangle_{2/5}^2$.
+The first inequality is an equality iff $M$ is constant, the second iff
+$|u''|/\langle u''\rangle_{2/5}$ is almost surely the same function.
+\item[(iv)] If $\Omega$ is a circle and the law of $u$ is invariant under
+translations, then $M$ is constant: \emph{no shared mesh improves on the uniform
+one}, however sharp the individual functions are.
+\end{enumerate}
+\end{theorem}
+
+For a deterministic $u$, part (ii) is classical \citep{carey1985grading,huang2011moving};
+the statement for a distribution, which separates the two ways of adapting, is what
+operator learning needs. We call
+\begin{equation}
+  \gamma_{\mathrm{shared}}=\frac{\langle M\rangle_2}{\langle M\rangle_{2/5}},
+  \qquad
+  \gamma_{\mathrm{sample}}=\frac{\langle M\rangle_2}
+  {(\mathbb E\langle u''\rangle_{2/5}^2)^{1/2}}
+\end{equation}
+the \emph{adaptivity indices}: the largest factors by which a shared or a
+per-sample mesh can reduce the leading error constant. They are computed from
+training outputs alone. Part (iv) carries a practical warning. An index estimated
+from $S$ functions sees the $S$ particular layer positions and reports a gain that
+is pure overfitting; \Cref{fig:theory}(b) shows it decaying to one.
+
+\subsection{A floor no training can cross}
+
+\begin{proposition}[Floor of linear reconstructions]
+\label{prop:floor}
+Let $\mathcal G$ be any measurable map whose values lie in an $n$-dimensional
+subspace $V\subset L^2(\Omega)$ that does not depend on the input. Then
+\begin{equation}
+  \mathbb E\|u-\mathcal G(a)\|^2\;\ge\;\mathbb E\,\mathrm{dist}(u,V)^2
+  \;\ge\;\sum_{k>n}\lambda_k ,
+\end{equation}
+where $\lambda_1\ge\lambda_2\ge\dots$ are the eigenvalues of $\mathbb E[u\otimes u]$.
+\end{proposition}
+
+This is the classical optimality of principal components, and the reason DeepONet
+and PCA-Net struggle with discontinuities \citep{lanthaler2023nonlinear}. We stress
+which operators it covers: those that output nodal values on a fixed grid and
+interpolate them linearly, whether the grid is uniform \emph{or a shared adaptive
+one}. The first bound is computable per sample before training and is attained by
+the best nodal vector, so $\mathrm{dist}(u,V)$ divided by the error of a trained
+operator measures how much of that error is representation. The proposition does
+not cover per-sample meshes, for which $V$ depends on the input, nor decoders that
+are nonlinear in their coefficients. Those are the two ways around it.
+
+\begin{theorem}[Separation]
+\label{thm:separation}
+For $\nu\in(0,1]$ let $U_\nu(x)=\tanh(x/\nu)-x\tanh(1/\nu)$ on $[-1,1]$, extended
+$2$-periodically, and $u=U_\nu(\cdot-c)$ with $c$ uniform on the circle.
+\begin{enumerate}
+\item[(i)] For all $n\ge3$ and $\nu\le1/(\pi^2n)$, every operator with values in a
+fixed $n$-dimensional space has
+$\big(\mathbb E\|u-\mathcal G(a)\|_{L^2}^2\big)^{1/2}\ge(8n)^{-1/2}$.
+\item[(ii)] For all even $n$ and \emph{all} $\nu\in(0,1]$ there is a mesh with $n$
+cells, depending on $c$, with
+$\|u-I u\|_{L^\infty}\le16\,n^{-2}$. It is the equidistributing mesh of a density
+that is a function of the distance to the layer.
+\end{enumerate}
+\end{theorem}
+
+The gap between $n^{-1/2}$ and $n^{-2}$ is uniform in the layer width, with explicit
+constants. A shared mesh is on the wrong side of it. \citet{zhu2024radaptive} prove
+rate improvements of the same nature for adaptive DeepONets on two model problems;
+\Cref{thm:separation} adds explicit constants, uniformity in $\nu$ and the
+exclusion of shared meshes.
+
+\subsection{A test for representation-limited problems}
+\label{sec:test}
+
+\Cref{thm:constants,prop:floor} suggest the following test, whose inputs are the
+training outputs and one trained uniform operator. It was not pre-registered: we
+formulated it after pilot runs on the Burgers benchmark had already compared a
+per-sample with a uniform mesh, so its agreement with those results is not
+independent evidence. Per-sample adaptivity is expected to help an operator with a linear decoder only if
+\begin{equation}
+\label{eq:test}
+  \text{(a)}\ \gamma_{\mathrm{sample}}\gg1
+  \qquad\text{and}\qquad
+  \text{(b)}\ s=\frac{\text{floor}}{\text{error of the trained uniform operator}}
+  \ \text{is not small.}
+\end{equation}
+Condition (a) says that a better mesh exists; (b) that representation, not
+learning, is the bottleneck. These are necessary conditions derived from bounds,
+not a prediction of the trained error.
+
+% ---------------------------------------------------------------------------
+\section{Certified charts in closed form}
+\label{sec:charts}
+
+A chart $\Phi:[-1,1]^2\to[-1,1]^2$ places the node $\xi$ of a uniform computational
+grid at $\Phi(\xi)$. The triangular charts of the earlier version of this work
+\citep{dagnese2026software},
+$\Phi(\xi)=(g(\xi_1),h(\xi_1,\xi_2))$ with $g$ and $h(\xi_1,\cdot)$ increasing,
+are injective by construction. They were fitted to a monitor by gradient descent
+on an equidistribution loss. That optimisation is unnecessary.
+
+\begin{proposition}[The equidistributing chart is the Knothe--Rosenblatt map]
+\label{prop:kr}
+Let $\rho$ be a continuous density on $[-1,1]^2$ with mean one and
+$0<r\le\rho\le R$. There is exactly one triangular chart, $C^1$ in its diagonal
+arguments, increasing and fixing the square, with
+\begin{equation}
+\label{eq:equi}
+  \rho(\Phi(\xi))\,\det J_\Phi(\xi)=1\qquad\text{for all }\xi .
+\end{equation}
+$g$ is the quantile function of the first marginal of $\rho$ and $h(\xi_1,\cdot)$
+that of the conditional density at $g(\xi_1)$. Hence $1/R\le\det J_\Phi\le1/r$.
+\end{proposition}
+
+The map is classical \citep{rosenblatt1952remarks,knothe1957contributions} and is
+the standard triangular transport in statistics \citep{baptista2024representation}.
+We use it as a mesh generator: the zero of the equidistribution loss is available
+from two cumulative sums and one search per node, with no parameters and no
+iteration. The inverse, needed to return to the physical grid, consists of two
+bracketed searches and is exact.
+
+\paragraph{Two-dimensional coupling.} A triangular chart treats the axes
+asymmetrically. For $\theta\in[0,1]$ let $\Phi_1$ be the row-first chart of
+$\rho^\theta/\langle\rho^\theta\rangle_1$ and $\Phi_2$ the \emph{column-first} chart of
+the density that remains, $\rho(\Phi_1)\det J_{\Phi_1}$. By the chain rule
+$\Phi_1\circ\Phi_2$ satisfies \eqref{eq:equi} for every $\theta$, is injective, has
+an exact inverse, and is triangular in neither ordering. We use
+$\theta=\tfrac12$ and call it the symmetric chart.
+
+\paragraph{The mesh of a prediction.} Given a field $v$ on the uniform grid we use
+the $L^2$-optimal monitor of \Cref{thm:constants}, $m=|v''|^{2/5}$ in one dimension
+and its two-dimensional analogue $m=|D^2v|^{2/3}$, lightly smoothed, and
+\begin{equation}
+\label{eq:density}
+  \rho=\frac1c\min\Big\{(1-\beta)+\beta\,\frac{m}{\langle m\rangle_1},\;R_0\Big\},
+  \qquad 0\le\beta<1\le R_0,
+\end{equation}
+with $c\in[1-\beta,1]$ restoring the mean.
+
+\begin{proposition}[Guarantees for any prediction]
+\label{prop:safety}
+Let $\Phi$ be the chart of \eqref{eq:density} for an arbitrary field $v$, for
+instance the output of an untrained or misled network.
+\begin{enumerate}
+\item[(i)] $(1-\beta)/R_0\le\det J_\Phi\le1/(1-\beta)$. The discrete
+one-dimensional chart satisfies these bounds on every grid; the discrete
+two-dimensional chart satisfies
+$(1-\beta)^3/R_0^2\le\det J_\Phi\le R_0/(1-\beta)^3$.
+\item[(ii)] In one dimension the leading constant \eqref{eq:constants} for the
+root-mean-square error exceeds that of the uniform mesh by a factor of at most
+$(1-\beta)^{-2}$.
+\item[(iii)] If $\rho\ge\kappa\rho^\ast$ with $\rho^\ast\propto|u''|^{2/5}$, the
+root-mean-square constant is within a factor $\kappa^{-2}$ of the optimal one. With the exact monitor and
+no active cap, $\kappa=\beta$.
+\end{enumerate}
+\end{proposition}
+
+Part (iii) is what makes a two-stage scheme plausible: the first prediction has to
+locate the layer up to a constant factor in density, not to resolve it.
+
+\subsection{Certificates for learned charts}
+
+When a chart \emph{is} learned, its parametrisation guarantees only a
+parameter-free floor, $\det J\ge\varepsilon^2=10^{-6}$ in our implementation. We
+certify the trained parameters instead.
+
+\begin{proposition}[Certificates at the trained parameters]
+\label{prop:certificate}
+Let $\Phi$ be a learned triangular chart whose increments on an $N$-grid are
+$w=(1-\varepsilon)\,\mathrm{softmax}(z)+\varepsilon/(N-1)$ with logits $z$ sampled
+from a $\tanh$ network.
+\begin{enumerate}
+\item[(i)] On a cell $\det J_\Phi$ is affine in $\xi_1$, so that, with $k=(N-1)/2$,
+\begin{equation}
+  \inf_{\Omega}\det J_\Phi=\min_{i,j}\;k^2\,\Delta g_i\,
+  \min\{\Delta h_{i,j},\Delta h_{i+1,j}\} .
+\end{equation}
+For the floating-point knots that are actually executed this is a finite
+computation in rational arithmetic, without rounding error.
+\item[(ii)] There is a number $\underline d$, computed from an interval enclosure of
+$z$ and $\nabla z$ on a partition of the square, such that
+$\det J_\Phi\ge\underline d$ on \emph{every} grid with $N\ge N_{\min}$. The same
+computation with a box of latent codes covers every input whose code lies in it.
+\end{enumerate}
+\end{proposition}
+
+Interval enclosures of networks and their use for resolution-independent statements
+are not new \citep{moore2009introduction,grundler2026certified,hsiang2026function};
+what is specific here is the quantity, a ratio of an exponential to its average over
+grid nodes, for which we need a bound on node averages that holds for all $N$
+simultaneously (\Cref{lem:nodes}).

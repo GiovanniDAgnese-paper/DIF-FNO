@@ -206,8 +206,11 @@ P_\Phi^{-1} \tilde a = \tilde a \circ \Phi^{-1},
 $$
 
 and the operator is $\;u = T^{\Phi}_{\theta}(a) = P^{-1}_\Phi\,
-\mathcal F_\theta\!\left(\Phi, P_\Phi a\right)$, where $\mathcal F_\theta$ is the
-same FNO as in Part I, evaluated on the chart nodes.
+\mathcal F_\theta\!\left(\xi, P_\Phi a\right)$, where $\mathcal F_\theta$ is the
+same FNO as in Part I: its input channels are the *reference* coordinates $\xi$
+and the transported field.  (Releases up to 1.2.0 wrote $\Phi$ in place of $\xi$;
+the code has always used $\xi$, so the network of that release is not told where
+its nodes are.  The two-stage operator of Part III is.)
 
 ---
 
@@ -247,10 +250,16 @@ $$
 J_\Phi = \begin{pmatrix} \dfrac{2\,\Delta g_i}{\Delta\xi} & 0\\[6pt]
 \partial_{\xi_1}\Phi_2 & \dfrac{2\,\Delta_v h_{ij}}{\Delta\xi}\end{pmatrix},
 \qquad
-\det J_\Phi = \frac{4\,\Delta g_i\,\Delta_v h_{ij}}{\Delta\xi^{2}} > 0 ,
+\det J_\Phi = \frac{4\,\Delta g_i}{\Delta\xi^{2}}
+\big[(1-\tau)\,\Delta_v h_{ij}+\tau\,\Delta_v h_{i+1,j}\big] > 0 ,
+\qquad \tau=\frac{\xi_1-\xi_{1,i}}{\Delta\xi}\in[0,1],
 $$
 
-and it is computed as a *product*, never as $ad-bc$: the sign cannot be destroyed
+where $\Delta_v h_{ij}$ in the matrix stands for the same blend.  The
+determinant is *affine in $\xi_1$* on a cell, not constant (releases up to 1.2.0
+said constant), so its exact infimum over the closed cell is the smaller of its
+two edge values and the infimum over $\Omega$ is a finite minimum — see T6.  It is
+computed as a *product*, never as $ad-bc$: the sign cannot be destroyed
 by cancellation even when $|ad|$ and $|bc|$ are $10^{6}$ apart.  $\;\square$
 
 **P5.iii (Exact inverse).**
@@ -274,9 +283,9 @@ independently of $N$, of $\theta$, and of the size of the deformation.
 
 Three numbers from the v1 line show what this replaces:
 
-* with pointwise conditioning $\kappa \approx 3\cdot10^{2}$, so the P3
-  certificate $(1-\kappa L)^2$ is positive only for
-  $L < 3\cdot10^{-3}$ — an infinitesimal perturbation of the identity.  Getting a
+* with pointwise conditioning $\kappa \approx 4\cdot10^{1}$ on the benchmark
+  data (P3), so the certificate $(1-\kappa L)^2$ is positive only for
+  $L < 2.5\cdot10^{-2}$ — a small perturbation of the identity.  Getting a
   usable $\kappa = 1$ required switching to *global* conditioning;
 * the v1 barrier configurations (`dif-barrier`, `dif-barrier-large`) report a
   certified bound of exactly $\mathbf{0}$: there is no certificate at all,
@@ -414,16 +423,25 @@ $\max_C \int_C m$ equidistributes the monitor).
 $|D^2 f| \le M_f$, then on a chart whose cells have diameter $h_C$,
 
 $$
-\|f - I_h f\|_\infty \le \frac{M_f}{8}\max_C h_C^2
+\text{(1-D)}\quad \|f - I_h f\|_\infty \le \frac{M_f}{8}\max_C h_C^2
 \le \frac{M_f}{8\,m_0^{2}}\max_C \Big(\int_C m\Big)^{2},
+\qquad
+\text{(2-D)}\quad \|f - I_h f\|_\infty \le \frac{M_f}{2}\max_C h_C^2
+\le \frac{\sigma M_f}{2\,m_0}\max_C \int_C m ,
 $$
 
-because $\int_C m \ge m_0 |C| \ge m_0 h_C$.  The right-hand side is minimised,
-with value $(I_m/N_c)^2$ where $I_m=\int_\Omega m$, exactly when the monitor is
-equidistributed.  Hence the equidistributed chart minimises a *certified upper
-bound* on the representation error at fixed resolution.  The chain is a
-statement about the chart interpolant; composing with $\Phi$ adds the $O(h^2)$
-factor of P6.
+where $\sigma=\max_C h_C^2/|C|$ is the shape constant of the mesh.  In 1-D
+$h_C=|C|\le m_0^{-1}\int_C m$; in 2-D $h_C^2\le\sigma|C|\le\sigma m_0^{-1}\int_C m$.
+The 2-D constant follows from the isoparametric bilinear weights $w_i\ge0$,
+$\sum w_i=1$, $\sum w_i x_i=x$ and Taylor's theorem.  At fixed $\sigma$ the
+right-hand sides are minimised exactly when the monitor is equidistributed.
+
+> **Correction.**  Releases up to 1.2.0 stated the 1-D inequality for the
+> two-dimensional chart, using $|C|\ge h_C$.  That is false (an area is
+> $O(h^2)$): for $f=x_1^2$ on a uniform mesh with $N=8$ the true error is
+> $3.9\cdot10^{-3}$ and the claimed bound $6.1\cdot10^{-5}$.  Regression test:
+> `test_P7iv_corrected_bound`.  The optimal monitor for a *given* norm, and the
+> exact constant instead of a bound, are the subject of T1.
 
 **(v) What it does not say.**  Equidistribution minimises the worst cell mass,
 not the $L^\infty$ error of the network's output, and not the PDE residual.  It is
@@ -434,7 +452,7 @@ the monotone inversion is locally constant, and $\bar M > 0$ by P5; the loss is
 therefore differentiable almost everywhere, and its gradient reaches the chart
 parameters (tested).
 
-**Verification.**  A one-layer chart ($N=64$, 400 Adam steps, equidistribution
+**Verification.**  A one-layer chart ($N=64$, 600 Adam steps, equidistribution
 loss only, no data) compresses the mesh at a boundary layer, a ridge, and a
 smooth field:
 
@@ -500,10 +518,10 @@ reported here so that the reader does not over-read P8.  No theorem is claimed.
   theorem, not a discretisation statement — but the *composed* multi-layer chart
   is injective as a composition of injective maps. An interpolant resampled
   on the original grid is not generally equal to that composition (P5.vi).
-* The lower bound is $\varepsilon^2$: it is *positive*, and it is *not tight*.
-  A trained chart can have $\min\det J \approx 0.8$ while the certificate reports
-  $10^{-6}$.  The certificate is a worst-case statement over the whole parameter
-  space, and it should be reported as such.
+* The parameter-free floor $\varepsilon^2$ is *positive* and *not tight*: it is a
+  worst case over the whole parameter space.  For given parameters the package
+  computes the exact infimum on a grid and an interval bound valid on every grid
+  (T6 below).
 * $\det J > 0$ everywhere does not make the *network* well conditioned, does not
   bound the Lipschitz constant of the operator, and does not bound the PDE error.
 * Nothing in P5–P8 *implies* that the chart improves accuracy.  P7(iv) bounds a
@@ -511,7 +529,7 @@ reported here so that the reader does not over-read P8.  No theorem is claimed.
   feature-dominated fields and neutral (or negative) otherwise.  The accuracy
   claims live or die in `results/v2/TABLE.md`, with paired seeds and the seed
   noise reported — and there the chart is **neutral**: pooled
-  $\Delta L^2 = -0.0004$ with a 95\u00a0% interval of $[-0.018,+0.017]$ over eighteen
+  $\Delta L^2 = -0.0004$ with a 95 % interval of $[-0.018,+0.017]$ over eighteen
   paired runs on six geometries, and $\Delta H^1 = +0.0199$ (n.s.).  That is a
   measurement on one protocol, and it is a null one.  The guarantee, not the
   error, is the claim of this document.

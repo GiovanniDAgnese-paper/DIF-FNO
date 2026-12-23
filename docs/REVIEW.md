@@ -122,7 +122,9 @@ splits a document must be followed by a structural diff.
 4. **"The benchmark is small."**  True: 100 samples, 40 epochs, `N = 64`, three
    seeds, one backbone.  It is a controlled comparison, not a leaderboard entry,
    and the paper reports the full protocol, the per-run values and the two
-   tests.  The measured effect (5.3 % L2, 7.0 % H1) is modest *because* the
+   tests.  The canonical benchmark detects no effect (pooled ΔL2 −0.0004, 95 % CI
+   [−0.018, +0.017]; the "5.3 % L2, 7.0 % H1" quoted here before 2.0.0 came from the
+   retracted pre-merge data), which is expected *because* the
    protocol is small: we would not extrapolate it to a leaderboard.
 5. **"Seed noise swamps the differences."**  It does: the per-seed spread
    (sd ≈ 0.035) is *two orders of magnitude* larger than the pooled mean

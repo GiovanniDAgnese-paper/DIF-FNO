@@ -1,5 +1,15 @@
 """Discrete differential geometry of the learned coordinate maps."""
 
+from .certify import ResolutionCertificate, grid_certificate, resolution_certificate
+from .closed_form import (
+    SymmetricMap,
+    TriangularMap,
+    a_priori_det_bounds,
+    curvature_monitor,
+    equidistributing_chart,
+    regularised_density,
+    symmetric_chart,
+)
 from .jacobian import (
     certified_det_lower_bound,
     det_jacobian_stats,
@@ -23,6 +33,16 @@ from .transport import (
 )
 
 __all__ = [
+    "ResolutionCertificate",
+    "grid_certificate",
+    "resolution_certificate",
+    "SymmetricMap",
+    "TriangularMap",
+    "a_priori_det_bounds",
+    "curvature_monitor",
+    "equidistributing_chart",
+    "regularised_density",
+    "symmetric_chart",
     "certified_det_lower_bound",
     "det_jacobian_stats",
     "displacement_stats",
