@@ -55,3 +55,14 @@ Analysed with the script committed before the runs finished (`bd18185`).
 
 This replaces the one-seed observation at the top of this file: "the uniform mesh is better
 than the per-sample one" with a nonlinear decoder is not supported as a statement about means.
+
+## Random domains, note at 35 of 75 runs
+
+* **The Geo-FNO rows of the geometry problem are not a fair test of Geo-FNO** and support no
+  claim against it. The re-implementation reads the whole square, not points inside the
+  domain as the published method does; part of its random training points lie outside the
+  domain, where the target is zero; its rate was tuned on Burgers only; and its training
+  error is still falling at the last epoch.
+* On the two seeds finished so far the per-sample mesh is *worse* than the uniform grid
+  (0.059 / 0.050 and 0.048 / 0.039). This is the problem that was built because a per-sample
+  mesh was expected to have something to adapt to.

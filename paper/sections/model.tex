@@ -63,3 +63,6 @@ and the learning-rate sweep, so the study is not confirmatory in the strict sens
 has 753{,}107 parameters on Burgers against 620{,}778 for the two-stage operators, and is
 trained on 1{,}024 random query points per sample, while the others are trained on the full
 output grid. Neither difference was tuned.
+On the random domains it reads the whole square rather than points inside the domain, as
+the published method does, and its training error is still falling at the last epoch. We
+report those rows for completeness and draw no conclusion about Geo-FNO from them.
