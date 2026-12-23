@@ -47,10 +47,25 @@ drift apart.
 The deterministic study involves no training, no seeds and no sampling; it runs
 in under a minute and its output is bit-reproducible on the same machine.
 
+## Second manuscript: *When Can Adaptive Meshes Help Neural Operators?*
+
+`adaptive-chart-operator.tex` with `sections/`, and its compiled PDF. Build it in the same
+way; it needs only `amsmath`, `amsthm`, `graphicx`, `natbib` and `hyperref`.
+
+| item | script | data |
+|---|---|---|
+| table of arms, every error, interval, ratio and time in the results section | `scripts/analyse_adaptivity.py` | `results/adaptivity/runs/`, `exploratory/`, `theory.json` |
+| both figures | `scripts/make_adaptivity_figures.py` | `summary.json`, `theory.json` |
+| representation study, trained certificates | `scripts/run_adaptivity_theory.py` | writes `theory.json` |
+| the runs | `scripts/run_adaptivity.py --suite paper` (about 75 x 5 min on one thread) | writes `runs/` |
+
+`tables/adaptivity.tex` and `tables/adaptivity_numbers.tex` are generated, and CI fails if
+they differ from the runs.
+
 ## Status
 
-The manuscript is a preprint draft.  It has been syntax-checked (balanced
-environments, all `\cite` keys present in `references.bib`, all `\ref`/`\cref`
-targets defined) but not compiled to PDF in the environment where it was
-written, because TeX was not installed there.  Please build it before
-submission.
+Both manuscripts are preprint drafts and have not been peer reviewed.
+`adaptive-chart-operator.tex` compiles without errors or undefined references. The source of
+`dagnese-chart-operator.tex` was compiled only with stand-ins for seven packages that were not
+available (`cleveref`, `algorithm` and others), so its layout is unchecked and no PDF of it is
+in the repository. Please build it with a full TeX Live before submission.

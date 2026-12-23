@@ -4,6 +4,54 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.org/en/1.1.0/) and the project uses
 semantic versioning.
 
+## [Unreleased] -- 2.0.0.dev0
+
+`CITATION.cff` and `.zenodo.json` still describe 1.2.0 on purpose: their DOI is the archive
+of that version. They change when 2.0.0 is released with a DOI of its own.
+
+### Added
+
+- `geometry/closed_form.py`: equidistributing charts without optimisation, and a symmetric
+  (non-triangular) composition, both exactly invertible.
+- `geometry/certify.py`: exact `inf det J` on a grid, and one certificate for all grids.
+- `analysis/adaptivity.py`: adaptivity indices, representation floors, mesh comparison.
+- `models/adaptive.py`, `models/geofno.py`: Adaptive Chart Operator and a compact Geo-FNO
+  re-implementation. They are not in `MODEL_REGISTRY`: their inputs differ from the Darcy
+  models that `scripts/train.py` builds.
+- `data/burgers.py`, `data/screened.py`: per-sample layers, and a random domain per sample.
+- `scripts/run_adaptivity.py`, `run_adaptivity_theory.py`, `analyse_adaptivity.py`,
+  `make_adaptivity_figures.py`, `bench_adaptivity.py`; results in `results/adaptivity/`.
+- `docs/THEORY.md` Part III and the manuscript `paper/adaptive-chart-operator.{tex,pdf}`.
+- `scripts/report_kappa.py`: the coefficient gradients quoted in P3.
+- CI regenerates the tables of the adaptivity study and fails if they differ.
+
+### Results
+
+75 paired runs (`results/adaptivity/`). A per-sample mesh lowers the error by 36 % on sharp
+Burgers solutions with a linear decoder. No benefit is detected with a nonlinear decoder, and
+the mesh is worse on smooth solutions (+31 %) and on random domains (+18 % and +22 %). On the
+sharp problem a uniform grid with twice the nodes and a Geo-FNO re-implementation are more
+accurate.
+
+### Fixed
+
+- `SpectralConv2d` on grids with fewer than `2 * modes1` rows: the two mode blocks overlapped,
+  and the negative frequencies used the weights of other frequencies. No stored run is
+  affected (12 modes on 64 rows).
+- `test_inverse_is_exact_on_the_nodes` failed at random in CI: its float32 limit was within the
+  spread of rounding errors between CPUs. Exactness is now tested in float64 (1e-12), and the
+  float32 limit scales with the conditioning of the chart.
+- CI names the failing tests in the annotations of the run.
+
+### Corrected statements
+
+- P7(iv): the bound used in two dimensions was the one-dimensional one and is false there.
+- P5.ii: `det J` is affine in the first variable on a cell, not constant.
+- The paper said that Geo-FNO trains its deformation unsupervised; it is end to end.
+- `docs/REVIEW.md` still quoted an accuracy gain that had been retracted.
+- The README said that the backbone sees the chart coordinates; it sees the reference ones.
+- The chart is a piecewise-smooth homeomorphism, not a global C1 diffeomorphism.
+
 ## [1.2.0] -- 2026-10-31
 
 The **D'Agnese Chart Operator**: the chart stops being something to penalise and

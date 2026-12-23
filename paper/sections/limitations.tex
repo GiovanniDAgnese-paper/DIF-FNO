@@ -1,0 +1,18 @@
+\section{Limitations}
+\label{sec:limitations}
+
+\begin{itemize}
+\item Theorems~\ref{thm:constants} and~\ref{thm:separation} concern interpolation error. They bound what an
+operator with a given mesh and decoder can represent, not what training finds.
+\item The exact constants are one-dimensional. In two dimensions we use the analogous
+monitor without an optimality proof for anisotropic cells.
+\item Two synthetic equations in three settings, small networks, CPU training, one training
+budget and five seeds. The intervals assume that paired differences are normal, which five
+pairs cannot check; the differences on the sharp problem with the nonlinear decoder are visibly not.
+\item One baseline from the literature, re-implemented and not tuned beyond its learning
+rate. The other methods discussed in Section~\ref{sec:model} were not run.
+\item The certificate for all resolutions requires $\tanh$ networks and is looser than the
+exact value on a single grid.
+\item The symmetric chart is a composition of two triangular maps, not a general
+two-dimensional coupling.
+\end{itemize}

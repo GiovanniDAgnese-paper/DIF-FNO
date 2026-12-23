@@ -72,8 +72,8 @@ recovers its FNO backbone at initialisation up to floating-point round-off;
 we also introduce the \emph{D'Agnese Equidistribution Loss}, the
 normalised variance of the monitor mass per cell, which vanishes exactly on
 equidistributing meshes, is scale free, controls the worst cell through
-$\max_C M_C/\bar M\le 1+\sqrt{N_c\Leq}$, and minimises a certified upper bound on
-the representation error at fixed resolution.
+$\max_C M_C/\bar M\le 1+\sqrt{N_c\Leq}$, and, for cells of bounded aspect ratio, enters an
+upper bound on the representation error at fixed resolution.
 
 We verify the propositions deterministically, not statistically: zero folded
 cells across a sweep of chart-parameter scales from the identity to $10^{3}\times$
@@ -122,8 +122,8 @@ reason to produce one.
 
 Two lines of work have approached the obstruction.  Deformation-based neural
 operators \cite{li2022geofno} learn a single deformation that maps an irregular
-physical geometry onto a regular computational one; the deformation is trained
-unsupervised so that the boundary is mapped to the box, and it is not certified.
+physical geometry onto a regular computational one; the deformation is prescribed or
+trained end to end with the operator, and it is not certified to be injective.
 Diffeomorphism penalties (our own earlier DIF-FNO line, and the general
 philosophy of \cite{behrmann2019invertible}) add a term that becomes large when
 $\detJ\le 0$.  A penalty makes folding \emph{expensive}; it never makes it
@@ -151,7 +151,8 @@ contributions are:
   normalised variance of the monitor mass per cell.  We prove that it vanishes
   exactly on equidistributing meshes, is scale free, controls the worst cell by
   $\sqrt{N_c\Leq}$, and, through the de Boor–Babuška–Rheinboldt argument,
-  minimises a certified upper bound on the representation error.  Gradient
+  controls an upper bound on the representation error that also depends on the
+  shape of the cells.  Gradient
   descent on this loss \emph{alone} learns a classical equidistributing mesh
   without ever seeing a solution.
 \item \textbf{A verification protocol} (\Cref{sec:experiments}) that separates
@@ -165,9 +166,9 @@ We are deliberately conservative about the last item, because it is where this
 literature usually overreaches.  The guarantee is topological, not variational:
 nothing in \Cref{sec:chart,sec:loss} bounds the PDE error, and our benchmark
 measures no accuracy gain at all.  What it measures instead is the price of the
-guarantee, and the price is zero --- $0.00\%$ folded cells, a positive
-certificate and an exact inverse on every run, at the cost of $2.8\times$ wall
-clock and $0.5\%$ more parameters.  \Cref{sec:discussion} says exactly which
+guarantee.  Every run has $0.00\%$ folded cells, a positive certificate and an
+inverse exact up to round-off; we detect no loss of accuracy, which is not a proof that
+there is none; and the cost is $2.8\times$ wall clock and $0.5\%$ more parameters.  \Cref{sec:discussion} says exactly which
 claims the measurements support and which they do not.
 
 % =====================================================================
@@ -186,7 +187,7 @@ choice.
 \paragraph{Deformed meshes.}  Geometry-adaptive convolutional networks
 \cite{gao2021phygeonet} and Geo-FNO \cite{li2022geofno} learn a deformation
 $\phi$ from the physical geometry to a regular domain and applies the FNO in
-computational space, with $\phi$ trained unsupervised to align the boundary.
+computational space; in Geo-FNO $\phi$ is prescribed or learned end to end with the operator.
 The transport is the same pullback/pushforward we use; the differences are
 (i) our chart maps the \emph{reference square} to itself, so the operator's
 domain is unchanged and the identity is in the class, (ii) injectivity is
@@ -242,8 +243,10 @@ A \emph{chart} is a map $\Phi:\Om\to\Om$.  For a field $a$ we write the transpor
   \qquad
   \Pa^{-1}\tilde a = \tilde a\circ\Phi^{-1}.
 \end{equation}
-A chart is \emph{admissible} if it is an orientation-preserving $C^1$
-diffeomorphism, i.e.\ injective with $\detJ>0$.
+A chart is \emph{admissible} if it is a bi-Lipschitz homeomorphism of $\Om$ that is
+smooth on every cell of a finite partition, with $\detJ>0$ there.  The charts below are
+piecewise bilinear: they are continuous, but their derivatives jump across cell edges, so
+they are diffeomorphisms cell by cell and not globally $C^1$.
 
 \subsection{Construction}
 
@@ -287,6 +290,8 @@ Let $\Phi$ be as in \Cref{def:chart}.  Then, for \emph{every} value of $\theta$:
     \qquad
     \detJ=\frac{4\,\Delta g_i\,\Delta_v h_{ij}}{\Delta\xi^{2}}>0,
   \end{equation}
+  where $\Delta_v h_{ij}$ denotes the increment interpolated linearly in $\xi_1$
+  between the two rows of the cell (so $\detJ$ is affine in $\xi_1$ there),
   and $\detJ$ is computed as this product, never as $ad-bc$;
 \item[(iii)] $\Phi^{-1}(y_1,y_2)=\big(g^{-1}(y_1),\,h(g^{-1}(y_1),\cdot)^{-1}(y_2)\big)$
   in closed form, and it can be evaluated at arbitrary points;
@@ -305,8 +310,8 @@ Let $\Phi$ be as in \Cref{def:chart}.  Then, for \emph{every} value of $\theta$:
 because every $w^g_i\ge\varepsilon/K>0$, so $u=u'$.  Then $h(u,v)=h(u,v')$ and
 $h(u,\cdot)$ is strictly increasing, so $v=v'$.
 
-(ii) On a cell the two coordinate functions are affine in $\xi_1$ and
-$\xi_1,\xi_2$ respectively, so $J_\Phi$ is lower triangular; the diagonal
+(ii) On a cell $g$ is affine in $\xi_1$ and $h$ is bilinear in
+$(\xi_1,\xi_2)$, so $J_\Phi$ is lower triangular; the diagonal
 entries are the cell increments divided by the cell width, and both are
 strictly positive by \eqref{eq:positive}.  Because the determinant is formed as
 a product of two positive numbers, it cannot be destroyed by cancellation even
@@ -345,8 +350,8 @@ needs.
 
 \begin{remark}[Certified versus measured]
 $\varepsilon^2$ is a worst-case statement over the whole parameter space and is
-not tight: a trained chart typically has $\min\detJ\in[0.2,5]$ while the
-certificate reports $10^{-6}$.  The correct reading is ``the guarantee cannot be
+not tight: the trained charts of \Cref{sec:experiments} have
+$\min\detJ\ge0.32$ and a data-dependent certified bound $\ge0.20$.  The correct reading is ``the guarantee cannot be
 lost'', not ``the map is well conditioned''.  We report both numbers everywhere.
 \end{remark}
 
@@ -453,9 +458,9 @@ the bottleneck.}
 
 Given a field $a$ on the reference grid and a chart $\Phi$,
 \begin{equation}
-  u \;=\; T^{\Phi}_\theta(a)\;=\;\Pa^{-1}\,\mathcal{F}_\theta\!\big(\Phi,\ \Pa a\big),
+  u \;=\; T^{\Phi}_\theta(a)\;=\;\Pa^{-1}\,\mathcal{F}_\theta\!\big(\xi,\ \Pa a\big),
 \end{equation}
-where $\mathcal{F}_\theta$ is an FNO whose input channels are the two chart
+where $\mathcal{F}_\theta$ is an FNO whose input channels are the two reference
 coordinates and the transported field.  The pullback is a bilinear sampling of
 $a$ at the chart nodes; the pushforward is a bilinear sampling of the network
 output at the reference nodes using $\Phi^{-1}$.  Both are differentiable and
@@ -517,11 +522,16 @@ gaming defect that a folding penalty has in another guise.
 \item[(iv)] If $m\ge m_0>0$ and $|D^2f|\le M_f$ then on a chart whose cells have
   diameter $h_C$,
   \begin{equation}
-    \|f-I_hf\|_\infty\;\le\;\frac{M_f}{8}\max_C h_C^{2}
-    \;\le\;\frac{M_f}{8m_0^{2}}\max_C\Big(\int_C m\Big)^{2},
+    \|f-I_hf\|_\infty\;\le\;\frac{M_f}{2}\max_C h_C^{2}
+    \;\le\;\frac{\sigma M_f}{2m_0}\max_C\int_C m,
+    \qquad \sigma=\max_C\frac{h_C^2}{|C|},
   \end{equation}
-  a quantity that is minimised, with value $(I_m/N_c)^2$, $I_m=\int_\Om m$,
-  exactly when the monitor is equidistributed.
+  and at fixed shape constant $\sigma$ the right-hand side is minimised, with
+  $\max_C\int_C m=I_m/N_c$, $I_m=\int_{\Om} m$, exactly when the monitor is
+  equidistributed. (In one dimension the bound is
+  $\frac{M_f}{8m_0^2}\max_C(\int_C m)^2$. Earlier versions of this manuscript
+  stated the one-dimensional bound for the two-dimensional chart; that was
+  wrong.)
 \end{enumerate}
 \end{proposition}
 
@@ -529,8 +539,10 @@ gaming defect that a folding penalty has in another guise.
 (i) and (ii) are immediate from the definition; positivity of $\bar M$ follows
 from $m>0$ and \Cref{prop:chart}(ii).  (iii) Cauchy–Schwarz:
 $|M_C/\bar M-1|=|x_C-1|\le\sqrt{N_c\sum_C(x_C-1)^2/N_c}=\sqrt{N_c\Leq}$.
-(iv) is the classical per-cell interpolation bound, then
-$h_C\le|C|\le m_0^{-1}\int_C m$ because $m\ge m_0$.
+(iv) The isoparametric bilinear weights satisfy $w_i\ge0$, $\sum_iw_i=1$ and
+$\sum_iw_ix_i=x$, so Taylor's theorem gives
+$|\sum_iw_if(x_i)-f(x)|\le\frac{M_f}2\sum_iw_i|x_i-x|^2\le\frac{M_f}2h_C^2$;
+then $h_C^2\le\sigma|C|\le\sigma m_0^{-1}\int_C m$ because $m\ge m_0$.
 \end{proof}
 
 \paragraph{The monitor.}  We use $m=(\varepsilon_0+|\nabla a|^{2})^{\beta}$ with
@@ -583,7 +595,7 @@ $1.9$.  This is not a defect of the optimiser: $\Leq$ converges
 ($0.029\to0.0022$) and the cell masses do become more equal.  It is a statement
 about what the objective is: $\Leq$ minimises the worst \emph{mass}, and mass is
 only an upper bound on the representation error through \Cref{prop:eq}(iv), where
-the constant $M_f/m_0^2$ is not small for a field with a small second derivative.
+the constant $\sigma M_f/m_0$ is not small for a field with a small second derivative.
 The bound is productive when the field has a localised feature (rows 1–2) and
 vacuous when it does not (row 3).  Two design consequences follow, and both are
 implemented: the loss is an \emph{auxiliary} term with a weight
@@ -685,8 +697,9 @@ representation (\Cref{tab:eq}) — with a negative case.
 
 \paragraph{What is \emph{not} claimed.}
 \begin{itemize}
-\item The certificate is not tight.  A trained chart can have
-  $\min\detJ\approx0.8$ while the bound reports $10^{-6}$.
+\item The parameter-free floor $\varepsilon^2=10^{-6}$ is not tight. A tight
+  certificate at the trained parameters is given in the companion paper
+  (\code{adaptive-chart-operator.tex}).
 \item A valid chart is not \emph{automatically} an accurate chart: nothing here
   bounds the PDE error, and \Cref{prop:eq}(iv) bounds an interpolation error of a
   \emph{given} field at a \emph{given} node budget, which is a different object.
