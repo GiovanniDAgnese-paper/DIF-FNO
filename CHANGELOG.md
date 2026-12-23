@@ -38,6 +38,10 @@ accurate.
 - `SpectralConv2d` on grids with fewer than `2 * modes1` rows: the two mode blocks overlapped,
   and the negative frequencies used the weights of other frequencies. No stored run is
   affected (12 modes on 64 rows).
+- `test_inverse_is_exact_on_the_nodes` failed at random in CI: its float32 limit was within the
+  spread of rounding errors between CPUs. Exactness is now tested in float64 (1e-12), and the
+  float32 limit scales with the conditioning of the chart.
+- CI names the failing tests in the annotations of the run.
 
 ### Corrected statements
 
