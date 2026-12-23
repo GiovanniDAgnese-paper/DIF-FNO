@@ -377,7 +377,7 @@ because it is a closed-form inversion of the same knots and not a numerical
 solve.  For a field with an unresolved internal layer the observed order drops
 to $1.7$: the transport is not the bottleneck there, the discretisation of the
 field is.  Tests: `tests/test_transport.py`, `tests/test_monotone.py`
-(`test_round_trip_*`, `test_convergence_order_*`).
+(`test_round_trip_is_the_identity`, `test_round_trip_converges_at_second_order`).
 
 ---
 
@@ -499,6 +499,97 @@ precisely the regime in which one should not use a violent chart, and it is
 reported here so that the reader does not over-read P8.  No theorem is claimed.
 
 ---
+# Part III — When adaptivity can pay, and certified charts in closed form
+
+Complete proofs are in `paper/sections/proofs.tex`. The tests named below check the
+statements and their explicit constants numerically; they do not replace the proofs.
+Notation: $\langle f\rangle_q$ is the normalised $L^q$ (quasi-)norm, $u$ is a random
+output function on an interval $\Omega$, and $M(x)=(\mathbb E|u''(x)|^2)^{1/2}$.
+
+## T1 — Exact leading constants of the three kinds of mesh
+
+For piecewise-linear interpolation with $N$ cells on a mesh of density $\rho$ (mean one),
+$$N^4\,\mathbb E\|u-I_\rho^Nu\|^2\to\tfrac{|\Omega|^4}{120}\,\mathbb E\!\int|u''|^2\rho^{-4}.$$
+The best constants for uniform, shared and per-sample meshes are $|\Omega|^5/120$ times
+$\langle M\rangle_2^2\ \ge\ \langle M\rangle_{2/5}^2\ \ge\ \mathbb E\langle u''\rangle_{2/5}^2$.
+If the law of $u$ is translation invariant on a circle, the first inequality is an
+**equality: no shared mesh beats the uniform one**.
+
+For one function this is classical (Carey and Dinh, 1985); the statement for a
+distribution is what separates shared from per-sample adaptation.
+
+Tests: `test_T1_exact_leading_constants`, `test_T1_leading_constant_on_a_graded_mesh`,
+`test_T1_shared_gain_is_one_for_translation_invariant_ensembles`.
+Held-out measurement: `results/adaptivity/theory.json`, `shared`.
+
+## T2 — A floor for linear reconstructions, and a separation
+
+An operator with values in a fixed $n$-dimensional space has mean squared error at least
+$\mathbb E\,\mathrm{dist}(u,V)^2\ge\sum_{k>n}\lambda_k$. This covers every operator that
+interpolates nodal values linearly on a fixed grid, uniform or shared. It does **not** cover
+per-sample meshes or decoders that are nonlinear in their coefficients.
+
+For a travelling layer of width $\nu$: every such operator has root-mean-square error at
+least $(8n)^{-1/2}$ when $n\ge3$ and $\nu\le1/(\pi^2n)$, while a per-sample mesh with $n$
+cells ($n$ even) has sup error at most $16/n^2$ for every $\nu\in(0,1]$.
+
+These are statements about representation. They do not say that a trained operator with an
+adaptive mesh is more accurate than one with a nonlinear decoder on a uniform grid.
+
+Tests: `test_T2_floor_bounds_every_nodal_vector_and_is_attained`,
+`test_T2_masked_floor_matches_dense_least_squares`,
+`test_T2_no_linear_reconstruction_beats_the_singular_value_floor`,
+`test_T2_separation_for_a_travelling_layer`, `test_T2_fourier_coefficients`,
+`test_T2_linear_floor_sum`, `test_T2_curvature_envelope`.
+
+## T3 — The equidistributing triangular chart is the Knothe–Rosenblatt map
+
+For a continuous density bounded above and below there is exactly one increasing triangular
+chart with $\rho(\Phi)\det J_\Phi=1$, and it is given by two families of one-dimensional
+quantile functions. The equidistribution loss therefore needs no optimisation. The map is
+classical (Rosenblatt 1952, Knothe 1957); its use here is as a mesh generator.
+
+Tests: `test_T3_the_chart_equidistributes_and_converges`,
+`test_T3_the_closed_form_minimises_the_equidistribution_loss`, `test_inverse_is_exact`,
+`test_symmetric_inverse_is_exact_and_not_triangular`.
+
+A smaller loss is not a smaller error. On the monitor of the trained chart the closed form
+equidistributes better in all three test fields, but its interpolation error is level with
+that of the trained chart: slightly lower on the ridge, slightly higher on the other two
+(`theory.json`, `closed_form`).
+
+## T4 — A-priori bounds for the chart of any prediction
+
+With the safety blend $\beta$ and the cap $R_0$, write $r=1-\beta$ and $R=R_0/(1-\beta)$.
+Whatever field the monitor comes from, $\det J\in[1/R,1/r]$ for the discrete one-dimensional
+chart and $\det J\in[r/R^2,R/r^2]$ for the discrete two-dimensional one, on every grid.
+
+Tests: `test_T4_a_priori_bounds_hold_for_hostile_monitors`,
+`test_T4_a_vanishing_monitor_gives_the_identity`.
+
+## T5 — A wrong monitor costs a bounded factor
+
+In one dimension the leading root-mean-square constant of the blended mesh is at most
+$(1-\beta)^{-2}$ times that of the uniform mesh.
+
+Test: `test_T5_safety_blend_limits_the_damage_of_a_wrong_monitor`.
+
+## T6 — Certificates at the trained parameters
+
+(i) On one grid the infimum of $\det J$ is a finite minimum over cell edges and is computed
+in rational arithmetic from the stored knots. (ii) Interval enclosures of the logits and
+their slopes give one lower bound that holds for every grid with $N\ge N_{\min}$,
+optionally for a box of latent codes. The second bound is looser, and is implemented for
+`tanh` charts only.
+
+Tests: `test_exact_rational_infimum_matches_brute_force`,
+`test_T6_logit_enclosure_is_sound_and_converges`, `test_T6_node_average_lemma`,
+`test_node_average_bound_holds_for_every_finer_grid`,
+`test_T6_one_certificate_covers_every_resolution`, `test_T6_composed_and_conditional_charts`,
+`test_non_tanh_charts_are_rejected`.
+
+---
+
 ## What is *not* claimed
 
 * The softplus barrier (P2) is a soft penalty. It makes folding *expensive*, not

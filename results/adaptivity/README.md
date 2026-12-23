@@ -34,3 +34,9 @@ Result of the extended sweep (30 runs): every arm is bracketed. Selected rates: 
 `uniform`, `uniform+` and `geofno`; 1.6e-2 for `sample` and `sample+`. At 3.2e-2 `uniform`
 and `sample+` fail to train (relative L2 about 0.35), so the rate of `sample+` is one
 factor of two below failure; failed runs of the comparison are reported, not repeated.
+
+## Interim note on the multi-seed runs (12 of 75 finished)
+
+`uniform+` is not reliable: seed 1 gives 0.0314 and seed 0 gives 0.0578, the level of the
+linear decoder. The interim observation above rested on one seed on which it trained well.
+No run is repeated or removed, and the arm is reported with all its seeds.
