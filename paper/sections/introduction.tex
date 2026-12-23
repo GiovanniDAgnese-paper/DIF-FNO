@@ -1,0 +1,30 @@
+\section{Introduction}
+\label{sec:intro}
+
+A neural operator with a fixed grid spends its nodes where the solution is smooth as well as
+where it is not. The classical remedy is to move the nodes \citep{huang2011moving}, and
+several neural versions exist \citep{zhu2024radaptive,hu2024better,zhang2024universal}. Two
+questions are usually left open. When is there anything to gain, given that a network can
+also learn better nodal values, or a better decoder, on the uniform grid? And is the learned
+mesh valid for every input?
+
+An earlier version of this work \citep{dagnese2026software} learned injective charts for the
+Fourier neural operator and found no accuracy gain on a Darcy benchmark. That null result
+motivates the first question. We contribute the following.
+\begin{enumerate}
+\item \textbf{When adaptivity can pay} (Section~\ref{sec:theory}). Exact leading constants for
+uniform, shared and per-sample meshes. A shared mesh gains nothing for a translation-invariant
+family. A separation with explicit constants, for layers of width up to $1/(\pi^2n)$, between per-sample
+meshes and every reconstruction in a fixed linear space.
+\item \textbf{Meshes without optimisation, with guarantees} (Section~\ref{sec:charts}). We use
+the classical Knothe--Rosenblatt map as a mesh generator, with bounds that hold for the
+prediction of any network, and certificates for learned charts valid on all grids above a given
+size at once.
+\item \textbf{A crossed experiment} (Sections~\ref{sec:protocol} and~\ref{sec:results}). Mesh and
+decoder are varied independently with the same parameters, in three settings and five seeds.
+The mesh helps in one of the three and only with a linear decoder; it is harmful in the
+other two.
+\end{enumerate}
+Three ingredients are known results and are cited as such: the interpolation theory for a
+single function, the triangular map, and the floor of linear reconstructions.
+

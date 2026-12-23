@@ -7,7 +7,10 @@ import math
 
 import numpy as np
 import pytest
+import torch
 from scipy.integrate import quad
+
+from dagnese_fno.geometry.closed_form import regularised_density
 
 
 def _trapezoid(y, x):
@@ -78,3 +81,29 @@ def test_T6_node_average_lemma():
         for k_min in (4, 16, 64):
             for k in (k_min, k_min + 1, 3 * k_min):
                 assert f(np.arange(k) / k).mean() <= integral + fall / k_min + 1e-4
+
+
+@pytest.mark.parametrize("beta,cap", [(0.5, 10.0), (0.8, 30.0), (0.95, 100.0)])
+def test_T5_cost_of_a_wrong_monitor_and_of_the_blend(beta, cap):
+    """(int |u''|^2 rho^-4)^(1/2): at most (1-beta)^-2 times the uniform value for any monitor,
+    and at most beta^-2 times the optimum for the exact monitor with no active cap."""
+    x = torch.linspace(-1, 1, 4001, dtype=torch.float64)
+    gen = torch.Generator().manual_seed(1)
+    worst = 0.0
+    for _ in range(40):
+        k, a, b = torch.randint(1, 30, (3,), generator=gen).double()
+        curv = torch.exp(6 * torch.sin(k * x + a)) + 1e-3                # |u''|
+        wrong = torch.exp(10 * torch.cos(b * x + a))                     # unrelated monitor
+
+        def constant(rho, curv=curv):
+            return float(torch.trapezoid(curv ** 2 * rho ** -4, x)) ** 0.5
+
+        def density(m, cap):
+            return regularised_density(m.expand(1, 2, -1), beta=beta, cap=cap, mode="slice")[0, 0]
+
+        uniform = constant(torch.ones_like(x))
+        worst = max(worst, constant(density(wrong, cap)) / uniform)
+        best = curv ** 0.4
+        best = best / (torch.trapezoid(best, x) / 2)
+        assert constant(density(curv ** 0.4, None)) <= beta ** -2 * constant(best) * (1 + 1e-9)
+    assert 1.0 < worst <= (1 - beta) ** -2 * (1 + 1e-9)

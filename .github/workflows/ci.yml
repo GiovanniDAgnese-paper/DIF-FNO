@@ -77,3 +77,5 @@ jobs:
           python scripts/make_paper_table.py --figure /tmp/fig
           python scripts/report_stats.py --results results/v2 --out /tmp/STATS.json
           git diff --exit-code paper/tables/benchmark.tex results/v2/TABLE.md
+          python scripts/analyse_adaptivity.py > /dev/null
+          git diff --exit-code results/adaptivity/TABLE.md paper/tables/adaptivity.tex paper/tables/adaptivity_numbers.tex

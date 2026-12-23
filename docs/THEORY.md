@@ -133,7 +133,7 @@ by $1/\varepsilon$.
   **This matters:** for the log-normal coefficients of the benchmark
   ($a \in [e^{-2}, e^{2}]$, $h = 2/63$, contrast $\gamma = 2$) the measured
   $\max\|\nabla a\|$ is $35$–$41$ (star $40.9$, L-shape $36.1$, annulus $38.2$,
-  NACA 0012 $35.0$), hence $\kappa \approx 4\cdot 10^{1}$: a pointwise
+  NACA 0012 $34.9$; `scripts/report_kappa.py`), hence $\kappa \approx 4\cdot 10^{1}$: a pointwise
   certificate would require $L < 1/\kappa \approx 0.025$ — a *provably*
   folding-free pointwise map can only be a small perturbation of the identity.
   (The maximum is taken over the cells whose forward stencil is entirely active:
@@ -570,9 +570,11 @@ Tests: `test_T4_a_priori_bounds_hold_for_hostile_monitors`,
 ## T5 — A wrong monitor costs a bounded factor
 
 In one dimension the leading root-mean-square constant of the blended mesh is at most
-$(1-\beta)^{-2}$ times that of the uniform mesh.
+$(1-\beta)^{-2}$ times that of the uniform mesh. With the exact monitor and no active cap it is
+at most $\beta^{-2}$ times the optimum.
 
-Test: `test_T5_safety_blend_limits_the_damage_of_a_wrong_monitor`.
+Tests: `test_T5_safety_blend_limits_the_damage_of_a_wrong_monitor`,
+`test_T5_cost_of_a_wrong_monitor_and_of_the_blend`.
 
 ## T6 — Certificates at the trained parameters
 

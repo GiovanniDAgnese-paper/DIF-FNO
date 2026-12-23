@@ -180,3 +180,24 @@ def test_every_screened_sample_has_its_own_domain():
     assert all(bool((masks[i] != masks[j]).any()) for i in range(4) for j in range(i))
     assert float(d["u"][~masks].abs().max()) == 0.0
     assert d["u"].shape == (4, 33, 33)
+
+
+@pytest.mark.parametrize("rows", [8, 9, 11, 16])
+def test_spectral_layer_keeps_its_symbol_on_coarse_grids(rows):
+    """Fewer than 2 * modes1 rows: every resolved frequency keeps its own weight.
+
+    Up to 1.2.0 the two mode blocks overlapped there and the second one overwrote the
+    first, with weights shifted in frequency.
+    """
+    torch.manual_seed(0)
+    layer = SpectralConv2d(1, 1, 6, 3).double()
+
+    def field(h):
+        x, y = torch.meshgrid(torch.arange(h, dtype=torch.float64) / h,
+                              torch.arange(16, dtype=torch.float64) / 16, indexing="ij")
+        t = 2 * torch.pi
+        return (torch.cos(t * (2 * x + y)) + 0.5 * torch.sin(t * (-3 * x + 2 * y))
+                + 0.3 * torch.cos(t * x))[None, None]
+
+    fine = layer(field(8 * rows))[:, :, ::8]
+    assert torch.allclose(layer(field(rows)), fine, atol=1e-12)

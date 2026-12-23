@@ -107,11 +107,12 @@ that is a function of the distance to the layer.
 \end{enumerate}
 \end{theorem}
 
-The gap between $n^{-1/2}$ and $n^{-2}$ is uniform in the layer width, with explicit
-constants. A shared mesh is on the wrong side of it. \citet{zhu2024radaptive} prove
+The gap between $n^{-1/2}$ and $n^{-2}$ holds with the same explicit constants for every
+$\nu\le1/(\pi^2n)$. For a fixed $\nu$ it closes once $n$ is large enough for a fixed space to
+resolve the layer; the upper bound (ii) holds for all $\nu\in(0,1]$. A shared mesh is on the wrong side of it. \citet{zhu2024radaptive} prove
 rate improvements of the same nature for adaptive DeepONets on two model problems;
-Theorem~\ref{thm:separation} adds explicit constants, uniformity in $\nu$ and the
-exclusion of shared meshes.
+Theorem~\ref{thm:separation} adds explicit constants, an upper bound uniform in $\nu$
+and the exclusion of shared meshes.
 
 \subsection{A test for representation-limited problems}
 \label{sec:test}
@@ -227,6 +228,11 @@ $\det J_\Phi\ge\underline d$ on \emph{every} grid with $N\ge N_{\min}$. The same
 computation with a box of latent codes covers every input whose code lies in it.
 \end{enumerate}
 \end{proposition}
+
+On three charts trained for 600 steps on the equidistribution loss, the certificate for all
+grids with $N\ge64$ gives \CertLayer, \CertRidge\ and \CertSmooth, against exact infima of
+\ExactLayer, \ExactRidge\ and \ExactSmooth\ (the lowest over five grids) and a parameter-free
+floor of $10^{-6}$.
 
 Interval enclosures of networks and their use for resolution-independent statements
 are not new \citep{moore2009introduction,grundler2026certified,hsiang2026function};

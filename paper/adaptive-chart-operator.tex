@@ -15,12 +15,41 @@
 \author{Giovanni D'Agnese}
 \date{}
 
+\input{tables/adaptivity_numbers}
+
 \begin{document}
 \maketitle
 
+\begin{abstract}
+Meshes that adapt to the solution are standard in numerical analysis, and it is natural to
+give them to neural operators. We ask when this can help, and then test it. For piecewise
+linear reconstruction we give the exact leading constants of the error for uniform, shared
+and per-sample meshes. A mesh shared by all inputs gains nothing when the family is
+translation invariant, while a per-sample mesh can be better by a rate: for a travelling
+layer of width below about $1/n$, $n^{-2}$ against at best $n^{-1/2}$ for any fixed
+$n$-dimensional linear space, with explicit constants. We then build an operator that computes the
+mesh of each input in closed form from its own first prediction, as a Knothe--Rosenblatt map
+that cannot fold for any weights, and give certificates for learned charts that hold on all
+grids above a given size at once. In an experiment with five seeds that crosses the mesh with the decoder, the
+per-sample mesh lowers the error by 36\% on sharp Burgers solutions when the decoder
+interpolates linearly. No benefit is detected with a nonlinear decoder, and the mesh is
+harmful on smooth solutions (run with the nonlinear decoder only) and on a problem with one random domain per input, by 18 to
+31\%. On the sharp problem a uniform grid with twice the nodes, and a re-implementation of
+Geo-FNO, are more accurate. Adaptive meshes repair a specific weakness of linear decoders; we
+find no evidence that they are an advantage beyond it.
+\end{abstract}
+
+\input{sections/introduction}
 \input{sections/theory}
 \input{sections/model}
+\input{sections/results}
 \input{sections/limitations}
+
+\sloppy\paragraph{Reproducibility.} Code, runs and analysis are in the repository
+\url{https://github.com/GiovanniDAgnese-paper/DIF-FNO}. The table, the figure and the
+errors, intervals, ratios and times quoted in Section~\ref{sec:results} are generated from the stored runs by
+\texttt{scripts/analyse\_adaptivity.py} and \texttt{scripts/make\_adaptivity\_figures.py}.
+The explicit constants of the proofs are checked numerically in the test suite.\par\fussy
 
 \bibliographystyle{plainnat}
 \bibliography{references}

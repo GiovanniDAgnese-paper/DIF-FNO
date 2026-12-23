@@ -24,6 +24,7 @@ Relative L2 error on test functions, mean over seeds with a 95% t interval.
 | best uniform against Geo-FNO | +0.0106 | [-0.0036, +0.0247] | 0.11 |
 | per-sample against Geo-FNO | +0.0095 | [+0.0082, +0.0108] | 3.1e-05 |
 | shared against uniform mesh | +0.0001 | [-0.0004, +0.0005] | 0.78 |
+| per-sample, 64 nodes, against uniform, 128 nodes (post hoc) | +0.0052 | [+0.0045, +0.0059] | 3.2e-05 |
 | interaction (primary) | +0.0191 | [+0.0054, +0.0327] | 0.018 |
 
 ## burgers, parameter 0.1

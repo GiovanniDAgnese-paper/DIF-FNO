@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Figure of the training-free study, from ``results/adaptivity/theory.json`` only."""
+"""Figures of the adaptivity study, from ``theory.json`` and ``summary.json`` only."""
 
 from __future__ import annotations
 
@@ -15,7 +15,42 @@ from matplotlib.ticker import NullLocator  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 
 
+ARMS = {"geofno": "Geo-FNO", "uniform_n128": "uniform, 128 nodes", "uniform": "uniform, lin.",
+        "shared": "shared, lin.", "sample": "per-sample, lin.", "uniform+": "uniform, nonlin.",
+        "sample+": "per-sample, nonlin.", "symmetric+": "symmetric, nonlin."}
+PANELS = {("burgers", 0.003): r"(a) Burgers $\nu=0.003$",
+          ("burgers", 0.1): r"(b) Burgers $\nu=0.1$",
+          ("geometry", 0.02): r"(c) random domains"}
+
+
+def results() -> None:
+    """Every seed of every arm; a line joins the arms of one seed."""
+    blocks = json.loads((ROOT / "results" / "adaptivity" / "summary.json").read_text())
+    blocks = {(b["problem"], b["param"]): b["arms"] for b in blocks}
+    fig, ax = plt.subplots(1, 3, figsize=(10.2, 3.2), width_ratios=[7, 2.4, 5])
+    for a, (key, title) in zip(ax, PANELS.items()):
+        # the Geo-FNO rows on random domains are not a fair test, see the paper
+        arms = [k for k in ARMS if k in blocks[key] and (key[0], k) != ("geometry", "geofno")]
+        seeds = zip(*(blocks[key][k]["per_seed"] for k in arms))
+        for i, values in enumerate(seeds):
+            a.plot(range(len(arms)), values, "o-", ms=3.5, lw=0.5, alpha=0.8, label=f"seed {i}")
+        a.plot(range(len(arms)), [blocks[key][k]["mean"] for k in arms], "k_", ms=16, label="mean")
+        a.set_xticks(range(len(arms)), [ARMS[k] for k in arms], rotation=35, ha="right",
+                     fontsize=7)
+        a.set_xlim(-0.5, len(arms) - 0.5)
+        a.set_ylim(0, None)
+        a.set_title(title, fontsize=9)
+        a.grid(alpha=0.25, axis="y", lw=0.4)
+    ax[0].set_ylabel("relative $L^2$ test error")
+    ax[0].legend(fontsize=6, frameon=False, ncol=2, loc="lower right")
+    fig.tight_layout()
+    out = ROOT / "paper" / "figures" / "adaptivity_results.pdf"
+    fig.savefig(out, metadata={"CreationDate": None})
+    print(out.relative_to(ROOT))
+
+
 def main() -> None:
+    results()
     d = json.loads((ROOT / "results" / "adaptivity" / "theory.json").read_text())
     fig, ax = plt.subplots(1, 3, figsize=(10.2, 3.0))
 

@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24406366.svg)](https://doi.org/10.5281/zenodo.24406366)
 [![CI](https://github.com/GiovanniDAgnese-paper/DIF-FNO/actions/workflows/ci.yml/badge.svg)](https://github.com/GiovanniDAgnese-paper/DIF-FNO/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-216%20passing-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-306%20passing-brightgreen.svg)](tests/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c.svg)](https://pytorch.org/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
@@ -64,7 +64,7 @@ python scripts/train.py --domain star --model chart --lambda-eq 10 --epochs 60
 ```
 
 * **Baseline** (`fno`): the backbone sees `(ξ₁, ξ₂, a)`.
-* **DAO** (`chart`): the backbone sees `(Φ₁, Φ₂, a∘Φ)` and the output is
+* **DAO** (`chart`): the backbone sees `(ξ₁, ξ₂, a∘Φ)` and the output is
   transported back. At `t = 0`, `Φ = Id` and the two are the *same function*.
 * **DAO + equidistribution** (`chart-eq`): the chart additionally minimises the
   D'Agnese Equidistribution Loss, i.e. it concentrates cells where the field has
@@ -138,8 +138,9 @@ never sees:
 | smooth | 0.029 → 2.2e-3 | 1.81 | 1.71e-3 | 3.2e-3 | 0.54× |
 
 The last row is a **negative result** and it is in the paper on purpose:
-equidistribution minimises the worst *mass*, which is only an upper bound on the
-representation error, and for a field without structure the bound is vacuous.
+equidistribution minimises the worst *mass*, and that controls only an upper bound
+on the representation error (P7.iv). For a smooth field the bound is far from the
+error, so minimising it need not reduce the error.
 That is why the loss is an auxiliary term with a weight, and why the identity is
 in the class.
 
@@ -225,6 +226,43 @@ pooled test is dominated by it. Every other geometry has a CI narrower than
 
 ---
 
+## 5b. When do adaptive meshes help? (unreleased, 2.0.0.dev0)
+
+The null result of §4 raises a question that the Darcy benchmark cannot answer. The
+companion manuscript [`paper/adaptive-chart-operator.pdf`](paper/adaptive-chart-operator.pdf)
+studies it with theorems ([`docs/THEORY.md`](docs/THEORY.md) Part III) and a crossed
+experiment: 75 runs, five paired seeds, mesh × decoder at equal parameters.
+
+| relative L2, mean of 5 seeds | uniform mesh | per-sample mesh | paired difference, 95 % CI |
+|---|---|---|---|
+| Burgers ν = 0.003, linear decoder | 0.0556 | **0.0355** | −0.0201 [−0.0208, −0.0195] |
+| Burgers ν = 0.003, nonlinear decoder | 0.0365 | 0.0355 | −0.0011 [−0.0143, +0.0122] |
+| Burgers ν = 0.1, nonlinear decoder | **0.0042** | 0.0055 | +0.0013 [+0.0011, +0.0015] |
+| one random domain per sample, linear | **0.0452** | 0.0533 | +0.0082 [+0.0007, +0.0156] |
+| one random domain per sample, nonlinear | **0.0438** | 0.0536 | +0.0098 [+0.0045, +0.0151] |
+
+* The per-sample mesh helps on sharp moving layers with a linear decoder. It is worse on
+  smooth solutions and on random domains, the problem built to favour it.
+* On the sharp problem a uniform mesh with twice the nodes (0.0303) and a
+  re-implementation of Geo-FNO (0.0260) are both more accurate, at a longer training time.
+* A single mesh shared by all inputs changes nothing (+0.0001 [−0.0004, +0.0005]).
+* What holds regardless: the mesh is computed in closed form and cannot fold, and
+  `geometry/certify.py` certifies a learned chart on all grids above a given size.
+
+Every run is in [`results/adaptivity/`](results/adaptivity/README.md), with the selection
+rule, the caveats and the order in which things were decided.
+
+```python
+import torch
+from dagnese_fno.geometry import equidistributing_chart
+
+x = torch.linspace(-1, 1, 65, dtype=torch.float64)
+X, Y = torch.meshgrid(x, x, indexing="ij")
+chart = equidistributing_chart(1 + 20 * torch.exp(-200 * (X - 0.3) ** 2)[None])
+```
+
+---
+
 ## 6. Install
 
 ```bash
@@ -305,6 +343,8 @@ identity reports `1.0e-3` instead of `1`).
 src/dagnese_fno/
 ├── geometry/
 │   ├── monotone.py         DagneseTriangularChart  (P5) + exact inverse, inverse_at
+│   ├── closed_form.py      equidistributing charts without training (T3-T5)
+│   ├── certify.py          det J on one grid, exactly, and on all grids (T6)
 │   ├── transport.py        pullback / pushforward / sample_field (P6)
 │   └── jacobian.py         spacing-aware Jacobian calculus, v1 certificate (P3, P4)
 ├── losses/
@@ -313,11 +353,14 @@ src/dagnese_fno/
 │   └── combined.py         MSE + alpha*H1 + lambda*barrier + lambda_eq
 ├── models/
 │   ├── chart_operator.py   DagneseChartOperator  (the operator)
-│   ├── spectral.py         SpectralConv2d
+│   ├── adaptive.py         AdaptiveChartOperator (predict, re-mesh, predict)
+│   ├── geofno.py           GeoFNO2d, compact baseline
+│   ├── spectral.py         SpectralConv2d, TruncatedSpectralConv2d
 │   ├── fno.py              FNO2d backbone
 │   ├── diffeo.py           v1 deformation (zero-init, Lipschitz cap)
 │   └── dif_fno.py          v1 DIFFNO2d
-├── data/                   Darcy generator, masks (6 domains), solver, datasets
+├── data/                   Darcy, Burgers (Cole-Hopf), screened Poisson on random domains
+├── analysis/adaptivity.py  adaptivity index, representation floors (T1, T2)
 ├── evaluation/             paired inference: t/Wilcoxon, CIs, sign test
 ├── utils/provenance.py     git commit, dataset SHA-256 (every run JSON records it)
 ├── training/trainer.py     the loop and every reported metric
@@ -325,12 +368,14 @@ src/dagnese_fno/
 └── cli/                    dif-fno-train, dif-fno-generate-data
 scripts/   generate_data.py · train.py · run_benchmark.py · run_chart_study.py
            · make_paper_table.py · report_stats.py · bench_timing.py · make_figures.py
-tests/     216 tests: every proposition, the solver, the models, end-to-end
-docs/      THEORY.md (P1–P8) · DESIGN_NOTES.md (decisions, costs, open questions)
+           · run_adaptivity{,_theory}.py · analyse_adaptivity.py · report_kappa.py · ...
+tests/     306 tests: every proposition, the solver, the models, end-to-end
+docs/      THEORY.md (P1–P8, T1–T6) · DESIGN_NOTES.md (decisions, costs, open questions)
            · REVIEW.md (the adversarial self-review: every defect found and fixed)
            · ANNOUNCEMENT.md (ready-to-publish abstract, thread, venue notes)
-paper/     dagnese-chart-operator.tex + references.bib + tables/
-results/   study/ (deterministic) · v2/ (paired benchmark) · repro/ (v1, historical)
+paper/     dagnese-chart-operator.tex · adaptive-chart-operator.{tex,pdf} · tables/
+results/   study/ (deterministic) · v2/ (paired benchmark) · adaptivity/ (75 paired runs)
+           · repro/ (v1, historical)
 figures/   study/ · paper/ · repro/
 ```
 

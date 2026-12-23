@@ -131,10 +131,16 @@ The first version of this list had five items. Status now:
    T1), and a shared mesh gains nothing for a translation-invariant family: on held-out
    Burgers solutions it is worse than the uniform grid at every sample size tested
    (`results/adaptivity/theory.json`, `shared`). In the error of a trained operator the
-   answer also depends on the decoder; see `results/adaptivity/`.
+   answer also depends on the decoder. Over five paired seeds the per-sample mesh lowers
+   the error by 36 % on sharp Burgers solutions with a linear decoder; with a nonlinear one
+   no effect is detected, and on smooth solutions it is 31 % worse. *Still open:* a
+   sufficient condition. Our two conditions are only necessary, and they give no warning on
+   the random domains, where the mesh hurts.
 2. **Per-sample charts.** *Benchmark built* (`data/screened.py`: one random domain per
-   sample; `data/burgers.py`: one layer position per sample). Results in
-   `results/adaptivity/`.
+   sample; `data/burgers.py`: one layer position per sample). The answer on random domains
+   is negative: 18 % worse with the linear decoder and 22 % with the nonlinear one. The
+   training error is slightly lower, so the loss is in generalisation; its cause is not
+   isolated.
 3. **A certificate at the trained parameters.** *Implemented* (`geometry/certify.py`): the
    exact infimum on one grid, and one lower bound for all grids `N >= n_min`. The second is
    looser than the exact value and applies to `tanh` charts only. On three charts trained by

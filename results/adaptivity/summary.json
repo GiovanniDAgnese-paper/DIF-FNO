@@ -215,6 +215,17 @@
     "t_pvalue": 0.7769920053821997,
     "wilcoxon_pvalue": NaN
    },
+   "per-sample, 64 nodes, against uniform, 128 nodes (post hoc)": {
+    "n": 5,
+    "mean_diff": 0.005220121517777443,
+    "std_diff": 0.0005639379736765957,
+    "ci_low": 0.004519900038643232,
+    "ci_high": 0.005920342996911653,
+    "boot_ci_low": 0.004782444611191749,
+    "boot_ci_high": 0.005657798424363136,
+    "t_pvalue": 3.218741509447048e-05,
+    "wilcoxon_pvalue": NaN
+   },
    "interaction (primary)": {
     "n": 5,
     "mean_diff": 0.019062763452529906,
