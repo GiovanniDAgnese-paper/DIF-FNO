@@ -40,3 +40,18 @@ factor of two below failure; failed runs of the comparison are reported, not rep
 `uniform+` is not reliable: seed 1 gives 0.0314 and seed 0 gives 0.0578, the level of the
 linear decoder. The interim observation above rested on one seed on which it trained well.
 No run is repeated or removed, and the arm is reported with all its seeds.
+
+## Primary comparison (complete: 25 runs, seeds 0-4, Burgers nu = 0.003)
+
+Analysed with the script committed before the runs finished (`bd18185`).
+
+* Linear decoder: the per-sample mesh lowers the error by 0.0201 [0.0195, 0.0208], 36 %.
+* Nonlinear decoder: no mesh effect detected, -0.0011 [-0.0143, +0.0122]. The mean hides two
+  outcomes: the uniform mesh is better on four seeds (by 0.003 to 0.005) and on seed 0 it
+  stays at the level of the linear decoder (0.0578 against 0.0378).
+* Interaction (primary): +0.0191 [+0.0054, +0.0327], p = 0.018.
+* Geo-FNO is better than every arm, 0.0260 against 0.0355 for the per-sample mesh, with 21 %
+  more parameters and 2.6 times the training time of the linear-decoder arms.
+
+This replaces the one-seed observation at the top of this file: "the uniform mesh is better
+than the per-sample one" with a nonlinear decoder is not supported as a statement about means.

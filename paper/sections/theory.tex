@@ -55,7 +55,19 @@ the \emph{adaptivity indices}: the largest factors by which a shared or a
 per-sample mesh can reduce the leading error constant. They are computed from
 training outputs alone. Part (iv) carries a practical warning. An index estimated
 from $S$ functions sees the $S$ particular layer positions and reports a gain that
-is pure overfitting; \Cref{fig:theory}(b) shows it decaying to one.
+is pure overfitting; Figure~\ref{fig:theory}(b) shows it decaying to one.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/adaptivity_theory.pdf}
+\caption{Training-free study. (a) Representation error of the Burgers solutions on
+uniform, shared and per-sample meshes, and of the best linear space of the same dimension.
+(b) The gain a shared mesh appears to have on the functions it was computed from, and its
+gain on new functions, which is below one throughout. (c) Theorem~\ref{thm:separation}:
+root-mean-square error of the best linear space and sup error of a per-sample mesh, with
+the proved bounds.}
+\label{fig:theory}
+\end{figure}
 
 \subsection{A floor no training can cross}
 
@@ -98,13 +110,13 @@ that is a function of the distance to the layer.
 The gap between $n^{-1/2}$ and $n^{-2}$ is uniform in the layer width, with explicit
 constants. A shared mesh is on the wrong side of it. \citet{zhu2024radaptive} prove
 rate improvements of the same nature for adaptive DeepONets on two model problems;
-\Cref{thm:separation} adds explicit constants, uniformity in $\nu$ and the
+Theorem~\ref{thm:separation} adds explicit constants, uniformity in $\nu$ and the
 exclusion of shared meshes.
 
 \subsection{A test for representation-limited problems}
 \label{sec:test}
 
-\Cref{thm:constants,prop:floor} suggest the following test, whose inputs are the
+Theorem~\ref{thm:constants} and Proposition~\ref{prop:floor} suggest the following test, whose inputs are the
 training outputs and one trained uniform operator. It was not pre-registered: we
 formulated it after pilot runs on the Burgers benchmark had already compared a
 per-sample with a uniform mesh, so its agreement with those results is not
@@ -160,7 +172,7 @@ an exact inverse, and is triangular in neither ordering. We use
 $\theta=\tfrac12$ and call it the symmetric chart.
 
 \paragraph{The mesh of a prediction.} Given a field $v$ on the uniform grid we use
-the $L^2$-optimal monitor of \Cref{thm:constants}, $m=|v''|^{2/5}$ in one dimension
+the $L^2$-optimal monitor of Theorem~\ref{thm:constants}, $m=|v''|^{2/5}$ in one dimension
 and its two-dimensional analogue $m=|D^2v|^{2/3}$, lightly smoothed, and
 \begin{equation}
 \label{eq:density}
@@ -220,4 +232,4 @@ Interval enclosures of networks and their use for resolution-independent stateme
 are not new \citep{moore2009introduction,grundler2026certified,hsiang2026function};
 what is specific here is the quantity, a ratio of an exponential to its average over
 grid nodes, for which we need a bound on node averages that holds for all $N$
-simultaneously (\Cref{lem:nodes}).
+simultaneously (Lemma~\ref{lem:nodes}).

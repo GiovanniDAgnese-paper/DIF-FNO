@@ -1,0 +1,30 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\title{When Can Adaptive Meshes Help Neural Operators?\\
+\large Exact constants, certified closed-form charts, and a crossed experiment}
+\author{Giovanni D'Agnese}
+\date{}
+
+\begin{document}
+\maketitle
+
+\input{sections/theory}
+\input{sections/model}
+\input{sections/limitations}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{sections/proofs}
+\end{document}

@@ -12,16 +12,16 @@ again on that mesh:
   \log\det J_\Phi)\big)\circ\Phi^{-1},
 \end{equation}
 where $\mathcal P_\Phi v=v\circ\Phi$, both stages are Fourier neural operators
-\citep{li2021fno} and $\Phi$ is the closed-form chart of \Cref{sec:charts}. The chart has
-no parameters and no gradient flows through it. By \Cref{prop:safety} it cannot fold for
+\citep{li2021fno} and $\Phi$ is the closed-form chart of Section~\ref{sec:charts}. The chart has
+no parameters and no gradient flows through it. By Proposition~\ref{prop:safety} it cannot fold for
 any weights. Both stages are trained on the relative $L^2$ error, with equal weights.
 
 \paragraph{Mesh.} The second stage can use the \emph{uniform} grid, one \emph{shared} mesh
-(the best shared mesh of \Cref{thm:constants} for the training outputs), or the
+(the best shared mesh of Theorem~\ref{thm:constants} for the training outputs), or the
 \emph{per-sample} mesh. These arms have the same parameters, initialisation and data order.
 
 \paragraph{Decoder.} With the \emph{linear} decoder the second stage outputs nodal values,
-which are interpolated, and \Cref{prop:floor} applies to the uniform and shared arms. With
+which are interpolated, and Proposition~\ref{prop:floor} applies to the uniform and shared arms. With
 the \emph{nonlinear} decoder the last hidden features are interpolated and the output
 network acts at every query point. The parameters are again the same, but the output is no
 longer in a fixed linear space, in the spirit of \citet{seidman2022nomad}. Mesh and decoder
