@@ -56,7 +56,7 @@ WIDTH, LAYERS, BATCH, N_TRAIN, N_TEST = 20, 4, 20, 500, 100
 
 def load(problem: str, param: float, seed: int) -> tuple[torch.Tensor, torch.Tensor]:
     """Input fields ``(S, C, P1, P2)`` and targets; cached under ``data/`` (not in Git)."""
-    path = ROOT / "data" / f"adaptivity_{problem}_{param:g}_s{seed}.pt"
+    path = ROOT / "data" / ".cache" / f"adaptivity_{problem}_{param:g}_s{seed}.pt"
     if path.exists():
         d = torch.load(path)
         return d["fields"], d["u"]
@@ -171,6 +171,24 @@ def run(problem: str, param: float, arm: str, seed: int, epochs: int, n2: int | 
     }
 
 
+# arms that are not swept take the rate of the closest swept arm with the same decoder
+LR_FROM = {"shared": "uniform", "one": "uniform", "symmetric": "sample", "symmetric+": "sample+"}
+
+
+def selected_rates(folder: Path = ROOT / "results" / "adaptivity" / "lr") -> dict[str, float]:
+    """Rate with the lowest mean test error on seed 100, which no reported run uses.
+
+    The sweep is on Burgers, nu = 0.003; the same rates are used for every other problem.
+    """
+    runs = [json.loads(p.read_text()) for p in sorted(folder.glob("*.json"))]
+    expected = {(j["arm"], j["lr"]) for j in suite("lr")}
+    missing = expected - {(r["arm"], r["lr"]) for r in runs}
+    if missing:
+        raise RuntimeError(f"learning-rate sweep incomplete, missing {sorted(missing)}")
+    return {arm: min((r for r in runs if r["arm"] == arm), key=lambda r: r["test_mean"])["lr"]
+            for arm in {r["arm"] for r in runs}}
+
+
 def suite(name: str) -> list[dict]:
     """Ordered list of runs: complete seeds first, so a partial suite is still balanced."""
     if name == "smoke":
@@ -178,23 +196,27 @@ def suite(name: str) -> list[dict]:
                 for q, v in (("burgers", 0.01), ("geometry", 0.05)) for a in ("uniform", "sample")]
     if name == "lr":
         return [{"problem": "burgers", "param": 0.003, "arm": a, "seed": 100, "epochs": 40, "lr": r}
-                for r in (4e-3, 2e-3, 8e-3, 1e-3)
+                for r in (4e-3, 2e-3, 8e-3, 1e-3, 1.6e-2, 3.2e-2)
                 for a in ("sample+", "uniform+", "sample", "geofno", "uniform")]
     if name != "paper":
         raise ValueError(f"unknown suite {name!r}")
+    lr = selected_rates()
     jobs = []
-    for seed in range(5):
-        for nu in (0.003, 0.01, 0.1, 0.001):
-            for arm in ("uniform", "sample", "shared", "one", "geofno"):
-                jobs.append({"problem": "burgers", "param": nu, "arm": arm, "seed": seed,
-                             "epochs": 40})
-        for delta in (0.02, 0.1):
-            for arm in ("uniform", "sample", "symmetric", "shared", "one", "geofno"):
-                jobs.append({"problem": "geometry", "param": delta, "arm": arm, "seed": seed,
-                             "epochs": 40})
-        for n2 in (128, 256):                                   # what refinement would cost
-            jobs.append({"problem": "burgers", "param": 0.003, "arm": "uniform", "seed": seed,
-                         "epochs": 40, "n2": n2})
+
+    def add(seed: int, problem: str, param: float, arms: tuple[str, ...], **kw) -> None:
+        for arm in arms:
+            jobs.append({"problem": problem, "param": param, "arm": arm, "seed": seed,
+                         "epochs": 40, "lr": lr[LR_FROM.get(arm, arm)], **kw})
+
+    crossed = ("uniform", "sample", "uniform+", "sample+", "geofno")
+    for seed in range(5):                                       # primary comparison
+        add(seed, "burgers", 0.003, crossed)
+    for seed in range(5):                                       # one random domain per sample
+        add(seed, "geometry", 0.02, (*crossed, "symmetric+"))
+    for seed in range(5):                                       # smooth control, shared mesh,
+        add(seed, "burgers", 0.1, ("uniform+", "sample+"))      # and what refinement would do
+        add(seed, "burgers", 0.003, ("shared",))
+        add(seed, "burgers", 0.003, ("uniform",), n2=128)
     return jobs
 
 

@@ -5,7 +5,7 @@
   selected on that seed's test functions. Seed 100 is **not** used in the reported
   comparison (seeds 0-4), so these numbers are for selection, not evidence.
 
-## Interim observation (one seed, sweep incomplete)
+## Interim observation (one seed, first 8 sweep runs)
 
 Recorded before the multi-seed suite was run, so that it cannot be reframed afterwards.
 Burgers, nu = 0.003, relative L2 on the test functions:
@@ -16,3 +16,21 @@ Burgers, nu = 0.003, relative L2 on the test functions:
 
 The two rows use different learning rates. If the pattern holds over seeds, a per-sample
 mesh is a remedy for the linear decoder and not an advantage in itself.
+
+## Selection rule, fixed with 8 of the 20 sweep runs finished
+
+* Each arm gets the learning rate with the lowest mean relative L2 on seed 100, among the
+  rates of the sweep; an arm whose best rate is at an end of the sweep is reported as such.
+* An arm that was not swept (`shared`, `symmetric`, `one`) takes the rate of the swept arm
+  with the same decoder and the closest mesh; this is stated with the results.
+* The primary comparison crosses mesh (uniform, per-sample) with decoder (linear, nonlinear)
+  on Burgers, nu = 0.003, seeds 0-4, paired by seed. Everything else is secondary.
+
+Amendment after 20 of 20 runs: all five arms were best at the highest rate, 8e-3, so the
+optimum was not bracketed. The sweep was extended to 1.6e-2 and 3.2e-2 for every arm, before
+any run of the reported comparison. The selection rule is unchanged.
+
+Result of the extended sweep (30 runs): every arm is bracketed. Selected rates: 8e-3 for
+`uniform`, `uniform+` and `geofno`; 1.6e-2 for `sample` and `sample+`. At 3.2e-2 `uniform`
+and `sample+` fail to train (relative L2 about 0.35), so the rate of `sample+` is one
+factor of two below failure; failed runs of the comparison are reported, not repeated.
