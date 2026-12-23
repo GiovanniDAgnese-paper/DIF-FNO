@@ -239,6 +239,7 @@ def main() -> None:
                              "sample+", "symmetric+", "geofno"))
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--epochs", type=int, default=40)
+    ap.add_argument("--lr", type=float, default=2e-3, help="single runs only")
     ap.add_argument("--n2", type=int, default=None, help="override the second grid size")
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--out", type=Path, default=ROOT / "results" / "adaptivity" / "runs")
@@ -251,7 +252,7 @@ def main() -> None:
             jobs = [j for j in jobs if j["seed"] <= args.max_seed]
     else:
         jobs = [{"problem": args.problem, "param": args.param, "arm": args.arm,
-                 "seed": args.seed, "epochs": args.epochs, "n2": args.n2}]
+                 "seed": args.seed, "epochs": args.epochs, "n2": args.n2, "lr": args.lr}]
     i, n = (int(v) for v in args.shard.split("/"))
     args.out.mkdir(parents=True, exist_ok=True)
     for job in jobs[i::n]:

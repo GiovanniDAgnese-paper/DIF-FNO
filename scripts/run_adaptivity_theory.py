@@ -53,12 +53,11 @@ from dagnese_fno.geometry import (  # noqa: E402
 from dagnese_fno.geometry.closed_form import TriangularMap, identity_map, sample_bilinear  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-CASES = [("burgers", 0.1), ("burgers", 0.01), ("burgers", 0.003), ("burgers", 0.001),
-         ("geometry", 0.1), ("geometry", 0.02)]
+CASES = (("burgers", 0.003), ("burgers", 0.1), ("geometry", 0.02))     # the trained problems
 BETA, CAP = 0.8, 30.0
 
 
-def predictions(seeds: tuple[int, ...] = (0, 1, 2)) -> list[dict]:
+def predictions(seeds: tuple[int, ...] = (0, 1, 2, 3, 4)) -> list[dict]:
     rows = []
     for problem, param in CASES:
         spec, acc = bench.PROBLEMS[problem], []
