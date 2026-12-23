@@ -72,8 +72,8 @@ recovers its FNO backbone at initialisation up to floating-point round-off;
 we also introduce the \emph{D'Agnese Equidistribution Loss}, the
 normalised variance of the monitor mass per cell, which vanishes exactly on
 equidistributing meshes, is scale free, controls the worst cell through
-$\max_C M_C/\bar M\le 1+\sqrt{N_c\Leq}$, and minimises a certified upper bound on
-the representation error at fixed resolution.
+$\max_C M_C/\bar M\le 1+\sqrt{N_c\Leq}$, and, for cells of bounded aspect ratio, enters an
+upper bound on the representation error at fixed resolution.
 
 We verify the propositions deterministically, not statistically: zero folded
 cells across a sweep of chart-parameter scales from the identity to $10^{3}\times$
@@ -122,8 +122,8 @@ reason to produce one.
 
 Two lines of work have approached the obstruction.  Deformation-based neural
 operators \cite{li2022geofno} learn a single deformation that maps an irregular
-physical geometry onto a regular computational one; the deformation is trained
-unsupervised so that the boundary is mapped to the box, and it is not certified.
+physical geometry onto a regular computational one; the deformation is prescribed or
+trained end to end with the operator, and it is not certified to be injective.
 Diffeomorphism penalties (our own earlier DIF-FNO line, and the general
 philosophy of \cite{behrmann2019invertible}) add a term that becomes large when
 $\detJ\le 0$.  A penalty makes folding \emph{expensive}; it never makes it
@@ -151,7 +151,8 @@ contributions are:
   normalised variance of the monitor mass per cell.  We prove that it vanishes
   exactly on equidistributing meshes, is scale free, controls the worst cell by
   $\sqrt{N_c\Leq}$, and, through the de Boor–Babuška–Rheinboldt argument,
-  minimises a certified upper bound on the representation error.  Gradient
+  controls an upper bound on the representation error that also depends on the
+  shape of the cells.  Gradient
   descent on this loss \emph{alone} learns a classical equidistributing mesh
   without ever seeing a solution.
 \item \textbf{A verification protocol} (\Cref{sec:experiments}) that separates
@@ -165,9 +166,9 @@ We are deliberately conservative about the last item, because it is where this
 literature usually overreaches.  The guarantee is topological, not variational:
 nothing in \Cref{sec:chart,sec:loss} bounds the PDE error, and our benchmark
 measures no accuracy gain at all.  What it measures instead is the price of the
-guarantee, and the price is zero --- $0.00\%$ folded cells, a positive
-certificate and an exact inverse on every run, at the cost of $2.8\times$ wall
-clock and $0.5\%$ more parameters.  \Cref{sec:discussion} says exactly which
+guarantee.  Every run has $0.00\%$ folded cells, a positive certificate and an
+inverse exact up to round-off; we detect no loss of accuracy, which is not a proof that
+there is none; and the cost is $2.8\times$ wall clock and $0.5\%$ more parameters.  \Cref{sec:discussion} says exactly which
 claims the measurements support and which they do not.
 
 % =====================================================================
@@ -186,7 +187,7 @@ choice.
 \paragraph{Deformed meshes.}  Geometry-adaptive convolutional networks
 \cite{gao2021phygeonet} and Geo-FNO \cite{li2022geofno} learn a deformation
 $\phi$ from the physical geometry to a regular domain and applies the FNO in
-computational space, with $\phi$ trained unsupervised to align the boundary.
+computational space; in Geo-FNO $\phi$ is prescribed or learned end to end with the operator.
 The transport is the same pullback/pushforward we use; the differences are
 (i) our chart maps the \emph{reference square} to itself, so the operator's
 domain is unchanged and the identity is in the class, (ii) injectivity is
@@ -242,8 +243,10 @@ A \emph{chart} is a map $\Phi:\Om\to\Om$.  For a field $a$ we write the transpor
   \qquad
   \Pa^{-1}\tilde a = \tilde a\circ\Phi^{-1}.
 \end{equation}
-A chart is \emph{admissible} if it is an orientation-preserving $C^1$
-diffeomorphism, i.e.\ injective with $\detJ>0$.
+A chart is \emph{admissible} if it is a bi-Lipschitz homeomorphism of $\Om$ that is
+smooth on every cell of a finite partition, with $\detJ>0$ there.  The charts below are
+piecewise bilinear: they are continuous, but their derivatives jump across cell edges, so
+they are diffeomorphisms cell by cell and not globally $C^1$.
 
 \subsection{Construction}
 
@@ -307,8 +310,8 @@ Let $\Phi$ be as in \Cref{def:chart}.  Then, for \emph{every} value of $\theta$:
 because every $w^g_i\ge\varepsilon/K>0$, so $u=u'$.  Then $h(u,v)=h(u,v')$ and
 $h(u,\cdot)$ is strictly increasing, so $v=v'$.
 
-(ii) On a cell the two coordinate functions are affine in $\xi_1$ and
-$\xi_1,\xi_2$ respectively, so $J_\Phi$ is lower triangular; the diagonal
+(ii) On a cell $g$ is affine in $\xi_1$ and $h$ is bilinear in
+$(\xi_1,\xi_2)$, so $J_\Phi$ is lower triangular; the diagonal
 entries are the cell increments divided by the cell width, and both are
 strictly positive by \eqref{eq:positive}.  Because the determinant is formed as
 a product of two positive numbers, it cannot be destroyed by cancellation even

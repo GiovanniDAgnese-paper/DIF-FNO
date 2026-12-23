@@ -124,25 +124,26 @@ DAO $\approx68$ s on two threads.
 
 ## 5. Open questions (honest list)
 
-1. **When does adaptivity pay?**  P7(iv) is a bound; the empirical answer in
-   §P7 is "for fields with a localised layer, by 2–4×, in representation error —
-   not necessarily in PDE error".
-2. **Per-sample charts.**  A mesh model should help when the family of solutions
-   has heterogeneous features.  Our star/L-shape/annulus benchmark is
-   homogeneous by construction (one geometry, one coefficient distribution), so
-   it is the wrong test; a manifold-of-geometries benchmark is the right one.
-3. **The certificate is loose by design.**  A trained chart has
-   $\min\det J\approx0.8$ but the certificate reports $10^{-6}$.  A *tight*
-   certificate would need to be evaluated at the trained parameters, which is a
-   different (and more useful) object: $\min\det J$ over the training
-   distribution, certified by interval arithmetic.  Not implemented.
-4. **Composition.**  Three composed charts should be more expressive than one;
-   we have not demonstrated a case where that matters.
-5. **Non-tensor-product charts.**  The separable structure is what gives the
-   theorem; a general triangular map (with $h$ depending on $u$ arbitrarily) is
-   also covered, but a genuinely two-dimensional coupling (checkerboard) is not
-   implemented.
+The first version of this list had five items. Status now:
 
+1. **When does adaptivity pay?** *Partly answered.* In representation error the leading
+   constants of uniform, shared and per-sample meshes are explicit (`docs/THEORY.md`,
+   T1), and a shared mesh gains nothing for a translation-invariant family: on held-out
+   Burgers solutions it is worse than the uniform grid at every sample size tested
+   (`results/adaptivity/theory.json`, `shared`). In the error of a trained operator the
+   answer also depends on the decoder; see `results/adaptivity/`.
+2. **Per-sample charts.** *Benchmark built* (`data/screened.py`: one random domain per
+   sample; `data/burgers.py`: one layer position per sample). Results in
+   `results/adaptivity/`.
+3. **A certificate at the trained parameters.** *Implemented* (`geometry/certify.py`): the
+   exact infimum on one grid, and one lower bound for all grids `N >= n_min`. The second is
+   looser than the exact value and applies to `tanh` charts only. It has been evaluated on
+   randomised charts, not yet on the charts of the trained benchmark models.
+4. **Composition.** *Open.* Composed charts are certified, but we still have no case where
+   several learned layers are better than one.
+5. **Non-triangular coupling.** *Implemented* as the symmetric chart, a row-first map
+   composed with a column-first map, equidistributing and exactly invertible. It is still a
+   composition of two triangular maps, not a general two-dimensional coupling.
 
 ---
 

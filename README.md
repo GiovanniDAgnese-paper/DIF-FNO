@@ -89,7 +89,7 @@ construction. We report the cost everywhere.
 | composition preserves injectivity and orientation, not the single-layer fixed-knot form | **theorem** | P5.vi |
 | pullback/pushforward round trip is `O(h²)` | **theorem** | P6 |
 | the equidistribution loss vanishes iff equidistributed, is scale free, bounds the worst cell | **theorem** | P7.i–iii |
-| equidistribution minimises a certified bound on the representation error | **theorem** | P7.iv |
+| equidistribution minimises an upper bound on the representation error, in 2-D at fixed cell shape (statement corrected after 1.2.0) | **theorem** | P7.iv |
 | the operator matches the baseline at initialisation up to round-off | **measured** (≈ 3e-8) | §4 |
 | equidistribution improves the *representation* of feature-dominated fields | **measured** (2–4×) | §3 |
 | no statistically significant pooled L2 difference vs. FNO was detected | **measured**: ΔL2 = −0.0004, 95 % CI [−0.018, +0.017] over 18 paired runs | §4 |
@@ -213,7 +213,8 @@ pooled test is dominated by it. Every other geometry has a CI narrower than
   detect a statistically significant accuracy difference; it does not establish
   equivalence. The guarantee is about folding, not about prediction error.
 * `ε²` is a worst case over the whole parameter space: a trained chart has
-  `min det J = 0.32–0.95` while the certificate reports `1e-6`. Both are reported.
+  `min det J = 0.32–0.95`. `geometry/certify.py` certifies the actual parameters
+  instead: exactly on one grid, and with one bound for all grids above a given size.
 * Equidistribution is not universally beneficial: representation improves for
   the tested layer and ridge but worsens for the tested smooth field (§3).
   This is not a demonstrated PDE accuracy gain (§4).
