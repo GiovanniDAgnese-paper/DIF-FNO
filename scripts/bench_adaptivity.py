@@ -23,7 +23,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import run_adaptivity as bench  # noqa: E402
-
 from dagnese_fno.geometry.closed_form import equidistributing_chart, symmetric_chart  # noqa: E402
 from dagnese_fno.models.spectral import SpectralConv2d, TruncatedSpectralConv2d  # noqa: E402
 
