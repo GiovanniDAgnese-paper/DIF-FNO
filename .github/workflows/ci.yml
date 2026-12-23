@@ -37,7 +37,24 @@ jobs:
         run: ruff check src tests scripts
 
       - name: Test
-        run: pytest tests -v --cov=dagnese_fno --cov-report=term-missing
+        run: pytest tests -v --cov=dagnese_fno --cov-report=term-missing --junitxml=junit.xml
+
+      - name: Name the failing tests in the annotations
+        if: failure()
+        run: |
+          python - <<'PY'
+          import pathlib
+          import xml.etree.ElementTree as ET
+          report = pathlib.Path("junit.xml")
+          if not report.exists():
+              print("::error title=pytest::no report was written: the run crashed")
+          else:
+              for case in ET.parse(report).iter("testcase"):
+                  for bad in [*case.findall("failure"), *case.findall("error")]:
+                      text = ((bad.get("message") or "") + "\n" + (bad.text or "")[-1500:])
+                      text = text.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+                      print(f"::error title={case.get('classname')}.{case.get('name')}::{text}")
+          PY
 
   smoke:
     name: end-to-end smoke (data + 2 epochs)
