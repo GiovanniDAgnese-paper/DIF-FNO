@@ -188,3 +188,16 @@ def test_unknown_loss_space_is_rejected():
 
     with pytest.raises(ValueError):
         DiffeomorphicOperatorLoss(loss_space="fourier")
+
+
+def test_P7iv_corrected_bound():
+    """The 1-D bound does not hold for a 2-D mesh; the shape-dependent one does (2.0.0 erratum)."""
+    for n in (8, 16, 32, 64):
+        x = torch.linspace(-1, 1, n, dtype=torch.float64)
+        h = 2.0 / (n - 1)
+        # f = x1^2 (second derivative 2), monitor m = 1, square cells
+        mid = 0.5 * (x[1:] + x[:-1])
+        true = float((0.5 * (x[1:] ** 2 + x[:-1] ** 2) - mid**2).max())
+        mass, m_f, sigma = h * h, 2.0, 2.0                          # sigma = diam^2 / area
+        assert true > m_f / 8 * mass**2                             # the old statement fails
+        assert true <= sigma * m_f / 2 * mass

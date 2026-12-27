@@ -169,7 +169,18 @@ def test_inverse_is_exact_on_the_nodes():
     coords = reference_grid()
     chart = DagneseTriangularChart(hidden=16, n_fourier=2)
     randomise(chart, 1.0, 2)
-    assert chart.inverse_consistency_error(coords) < 1e-5
+    # Exactness is a statement about exact arithmetic, so it is tested in float64.
+    assert chart.double().inverse_consistency_error(coords.double()) < 1e-12
+    # In float32 the rounding of Phi is multiplied by the largest slope of the inverse
+    # (about 53 here), and the constant depends on the CPU: 2.6e-6 to 1.2e-5 was seen on
+    # different machines, so a fixed limit of 1e-5 failed at random in CI.
+    phi, _ = chart.float()(coords)
+    phi = phi.reshape(32, 32, 2)
+    gap = min(float((phi[1:, 0, 0] - phi[:-1, 0, 0]).min()),
+              float((phi[:, 1:, 1] - phi[:, :-1, 1]).min()))
+    slope = (2.0 / 31) / gap
+    limit = 10 * torch.finfo(torch.float32).eps * slope
+    assert chart.inverse_consistency_error(coords) < limit < 1e-4
 
 
 def test_inverse_inverts_the_piecewise_linear_map_off_grid():

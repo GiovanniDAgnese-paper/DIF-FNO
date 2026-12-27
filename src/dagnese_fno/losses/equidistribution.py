@@ -17,18 +17,23 @@ and the minimum value is :math:`\\frac{1}{N_c}\\int m`.
 
 Proposition P7 (D'Agnese, optimality of the equidistributed chart)
 -------------------------------------------------------------------
-Let :math:`I_m = \\int_\\Omega m` and let :math:`m \\ge m_0 > 0`.  For any chart
-:math:`\\Phi` and any :math:`f \\in C^2` with :math:`|f''| \\le M`,
+Let :math:`I_m = \\int_\\Omega m`, let :math:`m \\ge m_0 > 0` and
+:math:`|D^2 f| \\le M`.  In one dimension
 
 .. math::
     \\|f - I_h f\\|_\\infty \\;\\le\\; \\frac{M}{8}\\max_C h_C^2
     \\;\\le\\; \\frac{M}{8 m_0^2} \\max_C \\Big(\\int_C m\\Big)^2 ,
 
-and the last factor is *minimised*, with value :math:`(I_m/N_c)^2`, exactly when
-the monitor is equidistributed.  Hence the equidistributed chart minimises a
-certified upper bound on the representation error of the field at fixed
-resolution -- which is precise sense in which an adaptive chart can help, and
-the only sense in which the present work claims it does.
+and in two dimensions, with the shape constant :math:`\\sigma=\\max_C h_C^2/|C|`,
+
+.. math::
+    \\|f - I_h f\\|_\\infty \\;\\le\\; \\frac{M}{2}\\max_C h_C^2
+    \\;\\le\\; \\frac{\\sigma M}{2 m_0} \\max_C \\int_C m .
+
+Both right-hand sides are minimised (the second at fixed :math:`\\sigma`) exactly
+when the monitor is equidistributed.  Releases up to 1.2.0 used the first line in
+two dimensions, which is wrong (``test_P7iv_corrected_bound``).  The minimiser is
+available in closed form: see :mod:`dagnese_fno.geometry.closed_form`.
 
 The loss implemented here is the normalised variance of the cell masses,
 

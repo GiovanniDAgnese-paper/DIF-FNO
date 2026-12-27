@@ -1,11 +1,14 @@
 """Data generation for the benchmark: masks, Darcy solver, body-fitted meshes.
 
-The three sub-modules are independent:
+The sub-modules are independent:
 
 * :mod:`dagnese_fno.data.masks` -- the four non-convex domains and the registry
   :data:`~dagnese_fno.data.masks.DOMAINS` that drives everything else;
 * :mod:`dagnese_fno.data.darcy` -- the log-normal permeability sampler, the
   5-point finite-volume solver and the ``(a, u)`` dataset generator;
+* :mod:`dagnese_fno.data.burgers` and :mod:`dagnese_fno.data.screened` -- the two
+  heterogeneous benchmarks of the adaptivity study (moving shocks; a different
+  domain for every sample);
 * :mod:`dagnese_fno.data.meshes` -- the two-block body-fitted H-grid around a
   NACA 0012 (the geometry the paper is motivated by).
 
@@ -20,6 +23,7 @@ Typical use::
 
 from __future__ import annotations
 
+from .burgers import burgers_dataset
 from .darcy import (
     assemble_darcy,
     generate_dataset,
@@ -49,8 +53,14 @@ from .meshes import (
     naca0012_surface,
     naca0012_thickness,
 )
+from .screened import random_domain, screened_dataset, solve_screened
 
 __all__ = [
+    # adaptivity benchmarks
+    "burgers_dataset",
+    "random_domain",
+    "screened_dataset",
+    "solve_screened",
     # masks
     "DOMAINS",
     "DomainSpec",

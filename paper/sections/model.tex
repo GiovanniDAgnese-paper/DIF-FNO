@@ -1,0 +1,68 @@
+% ---------------------------------------------------------------------------
+\section{An operator that builds its own mesh}
+\label{sec:model}
+
+The Adaptive Chart Operator predicts, builds a mesh from the prediction, and predicts
+again on that mesh:
+\begin{equation}
+\label{eq:aco}
+  v_0=\mathcal G_1(a),\qquad
+  \Phi=\Phi[\rho(v_0)],\qquad
+  u=\big(\mathcal P_\Phi v_0+\mathcal G_2(\Phi,\mathcal P_\Phi a,\mathcal P_\Phi v_0,
+  \log\det J_\Phi)\big)\circ\Phi^{-1},
+\end{equation}
+where $\mathcal P_\Phi v=v\circ\Phi$, both stages are Fourier neural operators
+\citep{li2021fno} and $\Phi$ is the closed-form chart of Section~\ref{sec:charts}. The chart has
+no parameters and no gradient flows through it. By Proposition~\ref{prop:safety} it cannot fold for
+any weights. Both stages are trained on the relative $L^2$ error, with equal weights.
+
+\paragraph{Mesh.} The second stage can use the \emph{uniform} grid, one \emph{shared} mesh
+(the best shared mesh of Theorem~\ref{thm:constants} for the training outputs), or the
+\emph{per-sample} mesh. These arms have the same parameters, initialisation and data order.
+
+\paragraph{Decoder.} With the \emph{linear} decoder the second stage outputs nodal values,
+which are interpolated, and Proposition~\ref{prop:floor} applies to the uniform and shared arms. With
+the \emph{nonlinear} decoder the last hidden features are interpolated and the output
+network acts at every query point. The parameters are again the same, but the output is no
+longer in a fixed linear space, in the spirit of \citet{seidman2022nomad}. Mesh and decoder
+are the two ways around the floor, and the experiment crosses them.
+
+\paragraph{Related constructions.} Predicting on a coarse mesh, adapting it and solving
+again is the classical $r$-adaptive loop \citep{huang2011moving,budd2009adaptivity}.
+\citet{zhu2024radaptive} learn the coordinate map and the solution with two DeepONets.
+\citet{hu2024better} train a neural mesh mover on the Monge--Amp\`ere equation and
+\citet{zhang2024universal} pre-train one across problems. Here the mesh is computed, not
+learned, and its validity is a theorem. For geometry, Geo-FNO \citep{li2022geofno} learns a
+deformation end to end and DIMON \citep{yin2024scalable} learns on a reference domain
+through diffeomorphisms. We compare with Geo-FNO only.
+
+% ---------------------------------------------------------------------------
+\section{Experimental protocol}
+\label{sec:protocol}
+
+\paragraph{Problems.} (1) Periodic viscous Burgers on $[-1,1]\times[0,1]$ with random
+band-limited initial data, solved by the Cole--Hopf formula; the shocks sit at different
+positions for every input. (2) Screened Poisson, $u-\delta^2\Delta u=f$ with $u=0$ on the
+boundary of a random domain that differs \emph{for every sample}. The input is the signed
+distance to the boundary, so the uniform baseline knows the boundary to sub-cell accuracy.
+
+\paragraph{Training.} 500 training and 100 test functions per seed, 40 epochs, AdamW with a
+one-cycle schedule, one CPU thread. A seed draws its own data, initialisation and data
+order, and all arms share them, so comparisons are paired by seed and the unit of
+replication is the seed.
+
+\paragraph{Learning rates.} Six rates per arm on one extra seed that is not used in the
+comparison. The rate with the lowest test error on that seed is used everywhere,
+including on the second problem, where no rate was tuned.
+
+\paragraph{What was fixed when.} The contrasts and the analysis script were committed to the
+repository before any run of the comparison had finished. They were chosen after pilot runs
+and the learning-rate sweep, so the study is not confirmatory in the strict sense.
+
+\paragraph{Geo-FNO.} The baseline is a compact re-implementation, not the authors' code. It
+has 753{,}107 parameters on Burgers against 620{,}778 for the two-stage operators, and is
+trained on 1{,}024 random query points per sample, while the others are trained on the full
+output grid. Neither difference was tuned.
+On the random domains it reads the whole square rather than points inside the domain, as
+the published method does, and its training error is still falling at the last epoch. We
+report those rows for completeness and draw no conclusion about Geo-FNO from them.

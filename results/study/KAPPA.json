@@ -1,0 +1,38 @@
+[
+  {
+    "domain": "annulus",
+    "max_grad": 38.18836212158203,
+    "kappa": 38.20145287196655,
+    "samples": 100
+  },
+  {
+    "domain": "double_hole",
+    "max_grad": 40.03895568847656,
+    "kappa": 40.05144157984566,
+    "samples": 100
+  },
+  {
+    "domain": "lshape",
+    "max_grad": 36.12472152709961,
+    "kappa": 36.13855981372935,
+    "samples": 100
+  },
+  {
+    "domain": "naca0012",
+    "max_grad": 34.94169998168945,
+    "kappa": 34.9560066027342,
+    "samples": 100
+  },
+  {
+    "domain": "slit",
+    "max_grad": 39.846031188964844,
+    "kappa": 39.85857751490837,
+    "samples": 100
+  },
+  {
+    "domain": "star",
+    "max_grad": 40.87104415893555,
+    "kappa": 40.88327592844853,
+    "samples": 100
+  }
+]

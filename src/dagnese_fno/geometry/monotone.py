@@ -6,8 +6,8 @@ Motivation
 The certificate of DIF-FNO v1 (:func:`dagnese_fno.geometry.certified_det_lower_bound`)
 is *local*: it bounds :math:`\\det J_\\phi` pointwise through a Lipschitz
 constant, which (i) forces :math:`\\kappa L < 1` -- for pointwise conditioning
-that means :math:`L < 3\\cdot10^{-3}`, i.e. an infinitesimal perturbation of the
-identity -- and (ii) does not imply that :math:`\\phi` is injective, only that it
+on the benchmark data that means :math:`L < 2.5\\cdot10^{-2}`, a small perturbation of
+the identity -- and (ii) does not imply that :math:`\\phi` is injective, only that it
 is a local diffeomorphism.  The v1 documentation says so itself.
 
 This module removes the gap with a *constructive* class.
