@@ -249,6 +249,36 @@ experiment: 75 runs, five paired seeds, mesh × decoder at equal parameters.
 * What holds regardless: the mesh is computed in closed form and cannot fold, and
   `geometry/certify.py` certifies a learned chart on all grids above a given size.
 
+### The preregistered follow-up (2.0.0)
+
+The study above was extended with a **preregistered follow-up** (`docs/FOLLOWUP_PREREG.md`,
+frozen before its runs): a two-dimensional replication of the crossed protocol, a doubled
+training budget on the sharp problem, a random-domain diagnostic, and a parameter-matched
+DeepONet baseline. Relative L2 test error, five paired seeds, 95% $t$ intervals; negative
+differences favour the first arm named. Full tables in
+[`results/adaptivity/FOLLOWUP.md`](results/adaptivity/FOLLOWUP.md).
+
+| contrast | difference | 95% CI |
+|---|---|---|
+| 2-D, mesh effect, linear decoder | −0.0168 | [−0.0197, −0.0140] |
+| 2-D, mesh effect, nonlinear decoder | −0.0128 | [−0.0193, −0.0064] |
+| 2-D, per-sample against Geo-FNO | −0.0060 | [−0.0095, −0.0024] |
+| 2-D, primary interaction | +0.0040 | [−0.0025, +0.0105] |
+| Burgers 80 ep, mesh effect, linear | −0.0224 | [−0.0233, −0.0214] |
+| Burgers 80 ep, mesh effect, nonlinear | +0.0047 | [+0.0041, +0.0053] |
+| random domains, diagnostic decision | **predictor** | oracle chart worse than predicted |
+
+* In two dimensions the mesh effect is **not** confined to linear decoders, which is where
+  the one-dimensional study found it; the primary interaction does not separate from zero.
+* Doubling the budget strengthens the linear mesh effect but flips the nonlinear one to
+  harmful; the interaction change between budgets is not established.
+* On random domains the preregistered diagnostic decides the **predictor** is the
+  bottleneck: the same model on an oracle chart is worse, so the loss is in optimisation or
+  generalisation, not in the chart.
+* The DeepONet baseline failed to train on all five seeds (0.566 mean, above the 0.2
+  threshold) even at five times the epochs; its contrasts are reported and support no
+  comparison. Geo-FNO remains the only external baseline that trained.
+
 Every run is in [`results/adaptivity/`](results/adaptivity/README.md), with the selection
 rule, the caveats and the order in which things were decided.
 
@@ -374,7 +404,7 @@ docs/      THEORY.md (P1–P8, T1–T6) · DESIGN_NOTES.md (decisions, costs, op
            · REVIEW.md (the adversarial self-review: every defect found and fixed)
            · ANNOUNCEMENT.md (ready-to-publish abstract, thread, venue notes)
 paper/     dagnese-chart-operator.tex · adaptive-chart-operator.{tex,pdf} · tables/
-results/   study/ (deterministic) · v2/ (paired benchmark) · adaptivity/ (75 paired runs)
+results/   study/ (deterministic) · v2/ (paired benchmark) · adaptivity/ (75 paired runs + preregistered follow-up)
            · repro/ (v1, historical)
 figures/   study/ · paper/ · repro/
 ```

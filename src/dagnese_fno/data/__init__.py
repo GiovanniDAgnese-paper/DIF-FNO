@@ -6,9 +6,10 @@ The sub-modules are independent:
   :data:`~dagnese_fno.data.masks.DOMAINS` that drives everything else;
 * :mod:`dagnese_fno.data.darcy` -- the log-normal permeability sampler, the
   5-point finite-volume solver and the ``(a, u)`` dataset generator;
-* :mod:`dagnese_fno.data.burgers` and :mod:`dagnese_fno.data.screened` -- the two
-  heterogeneous benchmarks of the adaptivity study (moving shocks; a different
-  domain for every sample);
+* :mod:`dagnese_fno.data.burgers`, :mod:`dagnese_fno.data.screened` and
+  :mod:`dagnese_fno.data.layer2d` -- the heterogeneous benchmarks of the
+  adaptivity study (moving shocks in 1-D; a different domain for every sample;
+  a travelling shock in 2-D whose direction, position and width move per input);
 * :mod:`dagnese_fno.data.meshes` -- the two-block body-fitted H-grid around a
   NACA 0012 (the geometry the paper is motivated by).
 
@@ -32,6 +33,7 @@ from .darcy import (
     save_dataset,
     solve_darcy,
 )
+from .layer2d import layer2d_dataset, layer_solution
 from .masks import (
     DOMAINS,
     DomainSpec,
@@ -58,6 +60,8 @@ from .screened import random_domain, screened_dataset, solve_screened
 __all__ = [
     # adaptivity benchmarks
     "burgers_dataset",
+    "layer2d_dataset",
+    "layer_solution",
     "random_domain",
     "screened_dataset",
     "solve_screened",

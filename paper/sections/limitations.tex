@@ -9,8 +9,12 @@ monitor without an optimality proof for anisotropic cells.
 \item Two synthetic equations in three settings, small networks, CPU training, one training
 budget and five seeds. The intervals assume that paired differences are normal, which five
 pairs cannot check; the differences on the sharp problem with the nonlinear decoder are visibly not.
+The two-dimensional replication uses one closed-form travelling-front construction; its
+direction, speed and width are drawn per input, but it is a single family.
 \item One baseline from the literature, re-implemented and not tuned beyond its learning
-rate. The other methods discussed in Section~\ref{sec:model} were not run.
+rate. The other methods discussed in Section~\ref{sec:model} were not run; the DeepONet
+arm of the preregistered follow-up compares an architecture baseline rather than a tuned
+literature method.
 \item The certificate for all resolutions requires $\tanh$ networks and is looser than the
 exact value on a single grid.
 \item The symmetric chart is a composition of two triangular maps, not a general
