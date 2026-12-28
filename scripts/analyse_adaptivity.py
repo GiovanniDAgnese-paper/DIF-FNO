@@ -52,6 +52,8 @@ def load(folder: Path) -> dict:
     for path in sorted(folder.glob("*.json")):
         r = json.loads(path.read_text())
         arm = r["arm"]
+        if arm == "deeponet":        # follow-up baseline A4; not a Phase 1 arm (analyse_followup.py)
+            continue
         default = {"burgers": 64, "geometry": 32}[r["problem"]]
         if r["grid"][1] != default:
             arm += f"_n{r['grid'][1]}"

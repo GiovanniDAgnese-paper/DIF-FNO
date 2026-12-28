@@ -175,9 +175,16 @@ class AdaptiveChartOperator(nn.Module):
         return s.expand(b, *s.shape), t.expand(b, *t.shape)
 
     # ------------------------------------------------------------------ #
-    def forward(self, fields: torch.Tensor, out_shape: tuple[int, int] | None = None
+    def forward(self, fields: torch.Tensor, out_shape: tuple[int, int] | None = None,
+                chart_override: TriangularMap | SymmetricMap | None = None
                 ) -> tuple[torch.Tensor, dict]:
-        """``fields``: ``(B, C, P1, P2)`` -> prediction ``(B, Q1, Q2)`` and diagnostics."""
+        """``fields``: ``(B, C, P1, P2)`` -> prediction ``(B, Q1, Q2)`` and diagnostics.
+
+        ``chart_override`` replaces the mesh the model would build from its own
+        first prediction (a diagnostic: the same trained operator on an oracle
+        mesh; its batch and grid must match the model's)."""
+        if chart_override is not None and self.mesh == "uniform":
+            raise ValueError("a chart override needs mesh != 'uniform'")
         if fields.dim() != 4 or fields.shape[1] != self.in_fields:
             raise ValueError(f"expected (B, {self.in_fields}, P1, P2), got {tuple(fields.shape)}")
         b = fields.shape[0]
@@ -197,7 +204,7 @@ class AdaptiveChartOperator(nn.Module):
         if self.second is None:
             return u0, {"first": u0, "chart": None}
 
-        chart = self._chart(v0)
+        chart = self._chart(v0) if chart_override is None else chart_override
         y1, y2 = chart.nodes()
         a = sample_bilinear(fields, y1, y2)
         v = sample_bilinear(v0, y1, y2)

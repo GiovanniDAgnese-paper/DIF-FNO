@@ -8,18 +8,21 @@
 % =====================================================================
 \documentclass[11pt,a4paper]{article}
 
-\usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern}
+% (lmodern, fontenc T1, mathtools, booktabs, multirow, algorithm, algpseudocode
+%  and xcolor were dropped: the WASM pdftex toolchain ships the CM fonts and the
+%  LaTeX base set only.  The booktabs rules are emulated below; no algorithm
+%  float, \multirow, \textcolor or mathtools macro is used in this file.)
 \usepackage[margin=2.4cm]{geometry}
-\usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage{booktabs,multirow,array}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
 \usepackage{graphicx}
-\usepackage{xcolor}
-\usepackage{algorithm}
-\usepackage{algpseudocode}
-\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,
-            urlcolor=blue!50!black]{hyperref}
+\usepackage{color}
+\newcommand{\toprule}{\hline\noalign{\vspace{2pt}}}
+\newcommand{\midrule}{\hline\noalign{\vspace{2pt}}}
+\newcommand{\bottomrule}{\noalign{\vspace{2pt}}\hline}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,
+            urlcolor=blue]{hyperref}
 \usepackage{cleveref}
 
 \theoremstyle{plain}

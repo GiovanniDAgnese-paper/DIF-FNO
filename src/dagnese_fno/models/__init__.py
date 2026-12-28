@@ -8,6 +8,7 @@ import torch.nn as nn
 
 from .adaptive import AdaptiveChartOperator, FourierBackbone
 from .chart_operator import DagneseChartOperator
+from .deeponet import DeepONet
 from .dif_fno import ConditionEncoder, DIFFNO2d
 from .diffeo import DiffeomorphicMap, SpectralLinear
 from .fno import FNO2d
@@ -17,6 +18,7 @@ from .spectral import SpectralConv2d, TruncatedSpectralConv2d
 __all__ = [
     "AdaptiveChartOperator",
     "FourierBackbone",
+    "DeepONet",
     "GeoFNO2d",
     "TruncatedSpectralConv2d",
     "FNO2d",

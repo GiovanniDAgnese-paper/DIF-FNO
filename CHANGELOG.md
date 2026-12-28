@@ -24,6 +24,20 @@ of that version. They change when 2.0.0 is released with a DOI of its own.
 - `docs/THEORY.md` Part III and the manuscript `paper/adaptive-chart-operator.{tex,pdf}`.
 - `scripts/report_kappa.py`: the coefficient gradients quoted in P3.
 - CI regenerates the tables of the adaptivity study and fails if they differ.
+- `data/layer2d.py`: the two-dimensional travelling shock of the follow-up study -- a
+  closed-form front whose direction, speed and width are drawn per input.
+- `models/deeponet.py`: a DeepONet architecture baseline at matched parameter count.
+- `scripts/diagnose_random_domain.py`: the preregistered A3 rule that decides whether the
+  chart or the decoder is the bottleneck on the random-domain problem, plus the enrichment
+  diagnostic it reports.
+- `scripts/analyse_followup.py`: the preregistered analysis of the follow-up study
+  (2-D replication, doubled budget, DeepONet arm), writing
+  `results/adaptivity/{followup_summary.json,FOLLOWUP.md}` and the manuscript's
+  `tables/followup{.tex,_numbers.tex}`.
+- `docs/FOLLOWUP_PREREG.md`: the frozen preregistration of the follow-up study, written
+  before any contrast run of it started.
+- `docs/NOVELTY.md`: a claim-by-claim novelty audit (C1--C8) against the closest prior work
+  on adaptive coordinates for neural operators, with the claim adjustments it mandates.
 
 ### Results
 
@@ -32,6 +46,14 @@ Burgers solutions with a linear decoder. No benefit is detected with a nonlinear
 the mesh is worse on smooth solutions (+31 %) and on random domains (+18 % and +22 %). On the
 sharp problem a uniform grid with twice the nodes and a Geo-FNO re-implementation are more
 accurate.
+
+The preregistered follow-up (`results/adaptivity/FOLLOWUP.md`) replicates the crossed
+protocol in two dimensions, where the mesh effect is no longer confined to linear decoders
+(−0.017 linear, −0.013 nonlinear) though the primary interaction stays mixed; doubles the
+training budget, which strengthens the linear mesh effect but flips the nonlinear one to
+harmful; and decides, with the preregistered diagnostic, that the random-domain loss is
+caused by the predictor, not the chart. The parameter-matched DeepONet baseline failed to
+train on all five seeds and supports no comparison.
 
 ### Fixed
 

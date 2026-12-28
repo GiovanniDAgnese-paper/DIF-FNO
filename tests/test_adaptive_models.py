@@ -201,3 +201,22 @@ def test_spectral_layer_keeps_its_symbol_on_coarse_grids(rows):
 
     fine = layer(field(8 * rows))[:, :, ::8]
     assert torch.allclose(layer(field(rows)), fine, atol=1e-12)
+
+
+def test_chart_override_replaces_the_mesh_the_model_would_build():
+    """The diagnostic gives a trained operator an oracle chart; everything else stays."""
+    from dagnese_fno.analysis import oracle_chart
+
+    torch.manual_seed(0)
+    m = _model(mesh="sample")
+    x = torch.randn(2, 1, 8, 65).cumsum(-1)
+    u, aux = m(x)
+    oracle = oracle_chart(x.detach()[:, 0], (8, 24), mode="slice", smooth=1)
+    with torch.no_grad():
+        u2, aux2 = m(x, chart_override=oracle)
+    assert aux2["chart"] is oracle
+    assert u2.shape == u.shape and torch.isfinite(u2).all()
+    assert not torch.allclose(u2, u.detach(), atol=1e-6)
+    with pytest.raises(ValueError, match="override"):
+        m_uniform = _model(mesh="uniform")
+        m_uniform(x, chart_override=oracle)

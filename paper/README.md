@@ -69,3 +69,13 @@ Both manuscripts are preprint drafts and have not been peer reviewed.
 `dagnese-chart-operator.tex` was compiled only with stand-ins for seven packages that were not
 available (`cleveref`, `algorithm` and others), so its layout is unchecked and no PDF of it is
 in the repository. Please build it with a full TeX Live before submission.
+
+## Update (Phase 2)
+
+`dagnese-chart-operator.tex` now compiles cleanly in the same WASM pdftex toolchain: the preamble
+drops the seven unavailable packages (`lmodern`, `fontenc` T1, `mathtools`, `booktabs`, `multirow`,
+`algorithm`/`algpseudocode`, `xcolor`; none of their macros is used in the body except the booktabs
+rules, which are emulated with `\hline`), and `cleveref.sty` is vendored here — version 0.21.4
+(2018/03/27) by Toby Cubitt, LaTeX Project Public License, byte-identical to the CTAN release as
+bundled with arXiv submissions. Rebuild with a full TeX Live before submission; the WASM build is
+for verification, not production typography.

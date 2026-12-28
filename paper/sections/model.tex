@@ -36,6 +36,24 @@ learned, and its validity is a theorem. For geometry, Geo-FNO \citep{li2022geofn
 deformation end to end and DIMON \citep{yin2024scalable} learns on a reference domain
 through diffeomorphisms. We compare with Geo-FNO only.
 
+\paragraph{What is new and what is not.} Adaptive coordinates for neural operators are not
+new: the constructions above learn or compute coordinate transforms for operators, and this
+work builds on them. What is specific to this operator is the \emph{form} of the chart and
+the guarantees attached to it. The chart is parameter-free and closed-form, computed from
+the prediction in closed form as a Knothe--Rosenblatt map \citep{rosenblatt1952remarks,
+knothe1957contributions}, and its determinant Jacobian is certified at the trained
+parameters for every grid above a given size, in exact rational arithmetic. The
+certification object is therefore the chart, not the operator output: output certification
+and invertibility certification are established lines
+\citep{hsiang2026function,grundler2026certified,liang2022safety}, and we cite them as such.
+The exact leading constants of Section~\ref{sec:theory} are refinements of the classical
+monitor-function theory \citep{budd2009adaptivity,carey1985grading,huang2003variational,
+chen2007optimal}: they add exact finite-$N$ constants, three quasi-norms, and the
+translation-invariant case, not a new theory of optimal meshes. The crossed experiment,
+including its negative results, and the preregistered two-dimensional replication are ours
+in the form reported here; the benchmarks themselves are standard equations and one closed-form
+front construction offered as a test case.
+
 % ---------------------------------------------------------------------------
 \section{Experimental protocol}
 \label{sec:protocol}
@@ -57,7 +75,10 @@ including on the second problem, where no rate was tuned.
 
 \paragraph{What was fixed when.} The contrasts and the analysis script were committed to the
 repository before any run of the comparison had finished. They were chosen after pilot runs
-and the learning-rate sweep, so the study is not confirmatory in the strict sense.
+and the learning-rate sweep, so the study is not confirmatory in the strict sense. The
+follow-up described below---a two-dimensional replication of the crossed protocol and a
+DeepONet arm on Burgers---was preregistered in the same way, with its contrasts, seeds and
+decision rule fixed before any of its runs started.
 
 \paragraph{Geo-FNO.} The baseline is a compact re-implementation, not the authors' code. It
 has 753{,}107 parameters on Burgers against 620{,}778 for the two-stage operators, and is

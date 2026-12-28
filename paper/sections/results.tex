@@ -83,6 +83,67 @@ evidence about Geo-FNO, for the reasons given in Section~\ref{sec:protocol}. An 
 learning rates on a separate seed found none better than the one used, so the rate does not
 explain it.
 
+\paragraph{Two dimensions: the crossed protocol replicates.} The contrasts of this paragraph,
+the doubled-budget check and the random-domain diagnostic below were fixed in advance in the
+preregistration of the follow-up study (Section~\ref{sec:protocol}), before any of its runs
+started. We re-ran the crossed protocol on a two-dimensional problem whose direction, speed
+and width of the front are drawn per input, with five seeds and the same arms. The per-sample
+mesh helps the
+linear decoder by \LayerMeshLin and the nonlinear decoder by
+\LayerMeshNon: in two dimensions the mesh effect is not confined to linear decoders, which is
+where the one-dimensional study found it. The per-sample mesh also beats Geo-FNO by
+\LayerSamGeo, while the uniform grid with the nonlinear decoder does not
+(\LayerUniGeo, not significant). The primary interaction contrast is \LayerInter, which does
+\emph{not} separate from zero: the two mesh effects differ, but not significantly. The shared
+mesh again moves nothing: \LayerShaDiff against the uniform grid, as
+Theorem~\ref{thm:constants}(iv) predicts for a translation-invariant family. Table~\ref{tab:followup}
+lists every arm.
+
+\paragraph{Twice the training budget.} Doubling the epochs to 80 on the sharp Burgers problem
+(Section~\ref{sec:protocol}) changes the picture in one respect. The mesh effect with the
+linear decoder strengthens to \BudMeshLin, and the interaction grows to \BudInter; but with
+the nonlinear decoder the mesh effect \emph{flips sign}: the per-sample mesh is worse by
+\BudMeshNon at 80 epochs, against a difference that straddled zero at 40. The change of the
+interaction between the two budgets, \BudInterChange, does not separate from zero, so the
+budget shifts the nonlinear mesh effect but the interaction change itself is not established.
+Every arm improves with the longer schedule (\BudUniLinArm, \BudSamLinArm, \BudSamNonArm; the
+nonlinear uniform arm \BudUniNonArm is the one exception that stays mixed). The comparison
+therefore depends on the training budget, and the preregistered check settles the
+one-dimensional nonlinear result in the direction of the longer schedule.
+
+\paragraph{Why the mesh loses on random domains.} The preregistered diagnostic
+(Section~\ref{sec:protocol}) asks whether the random-domain loss is caused by the chart or by
+the predictor, with the decision rule fixed before the runs. The answer is the
+\DiagDecision: \DiagErrPred for the trained model with its own chart against \DiagErrOracle
+for the same model on the oracle chart built from the true target, and \DiagFloorPred against
+\DiagFloorOracle for the interpolation floors. The oracle chart is \emph{worse} than the
+predicted one, so the chart is not the bottleneck; the loss is in optimisation or
+generalisation. The predicted charts do concentrate nodes at the boundary, with
+\DiagEnrich times the uniform grid's count inside the boundary band, and their smallest
+determinant is \DiagDetMin, so the safety guarantee is not what limits them.
+
+\paragraph{The DeepONet baseline did not train.} The parameter-matched DeepONet
+(\DeepParams parameters against 620,778 for the two-stage arms) was trained exactly like
+Geo-FNO under the preregistered protocol, and it failed to train: \DeepErr mean test error
+with \DeepTime seconds of training, and all five seeds above the preregistered failure
+threshold of 0.2. A diagnostic run at five times the epochs still plateaus above it, so this
+is a limitation of the architecture at this budget rather than a tuning oversight. The
+contrasts against it (\DeepVsUniNon, \DeepVsSamNon, \DeepVsUniLin) are reported for
+completeness and support no comparison; Geo-FNO remains the only external baseline that
+trained.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tables/followup}
+\caption{The preregistered follow-up study. Relative $L^2$ test error with a 95\% paired $t$
+interval over five seeds; negative differences favour the first arm named. The 2-D block
+replicates the crossed protocol; the budget block doubles the epochs on Burgers; the DeepONet
+block is an architecture baseline on Burgers.}
+\label{tab:followup}
+\end{table}
+
 \section{Conclusion}
 
 In our experiments, adapting the mesh to each input paid off under one set of conditions only:
